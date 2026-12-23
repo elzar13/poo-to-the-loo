@@ -997,6 +997,7 @@
     const sx = t.state === 'dying' ? Math.round(Math.sin(t.t * 0.9) * 2) : 0;
     const dr = () => { if (tubS) ctx.drawImage(tubS.img, 0, 0, tubS.fw, tubS.fh, x + sx, y, TW + (tubS.fw === 57 ? 0 : 0), TH); else { ctx.fillStyle = '#d7dde5'; ctx.fillRect(x + sx, y + 20 * sc, TW, 40 * sc); } };
     dr();
+    if (t.enr && t.state !== 'dying' && tubS) { ctx.filter = 'sepia(1) saturate(7) hue-rotate(-45deg)'; ctx.globalAlpha = 0.35 + 0.25 * ((tickN >> 3) & 1); dr(); ctx.filter = 'none'; ctx.globalAlpha = 1; }          // the enraged tub pulses red (where the browser can tint)
     if (t.flash > 0 || (t.state === 'split' && ((tickN >> 2) & 1))) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; dr(); }
     ctx.restore();
     if (t.state === 'split') {                                     // cracks across the big tub
@@ -2528,6 +2529,7 @@
         case 'tubPour': Au.sfx('rumble'); shake = 14; break;
         case 'tubDying': if (e.final) Au.stopMusic(); Au.sfx('hurt'); shake = e.final ? 40 : 22; if (!e.final) popup(e.x, e.y - 10, 'ONE DOWN!', COL.yellow); break;
         case 'tubSplit': Au.sfx('bigcrack'); shake = 30; popup(e.x, e.y - 20, 'MITOSIS!', COL.red); break;
+        case 'tubEnrage': Au.sfx('rumble'); shake = 18; popup(e.x, e.y - 14, 'ENRAGED!', COL.red); break;
         case 'tubSplitDone': Au.sfx('crumble'); Au.sfx('rumble'); shake = 24; addParts(e.x, e.y, 24, '#bfe6ff', 2.6, 0.8); popup(e.x, e.y - 10, 'TWO TUBS!', COL.red); break;
         case 'invBoom': Au.sfx('crumble'); addParts(e.x, e.y, 10, '#9ad8ff', 2.4, 0.6); addParts(e.x, e.y, 4, '#ffffff', 1.6); shake = 8; break;
         case 'platformsCrumble': Au.sfx('rumble'); shake = 40; break;

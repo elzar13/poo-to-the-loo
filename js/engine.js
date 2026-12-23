@@ -771,7 +771,7 @@
         else if (t.hp <= 0) {
           const others = b.tubs.filter((o) => o !== t && this.tubAlive(o));
           t.state = 'dying'; t.t = 0; this.bossProj = [];
-          others.forEach((o) => { o.enr = true; });                                                  // the survivor gets angry
+          others.forEach((o) => { o.enr = true; o.lane = null; o.spd = 1; o.minPhase = Math.max(o.minPhase || 1, 2); this.emit('tubEnrage', { x: o.x + 29 * o.sc, y: o.y + 10 * o.sc }); });          // the survivor goes ENRAGED: it roams the whole arena, much faster, with a quicker cycle and one more drop per fan (split the damage evenly and you hardly meet it)
           this.emit('tubDying', { x: t.x + 29 * t.sc, y: t.y + 32 * t.sc, final: !others.length });
         }
         return true;
@@ -795,14 +795,14 @@
       const G = this.tubGeom(t), phase = G.phase, sc = t.sc, tw = 58 * sc, tlo = ax0, thi = ax1 - tw;
       const pcx = p.x + p.w / 2, tcx = () => t.x + 29 * sc, next = (st) => { t.state = st; t.t = 0; };
       const other = b.tubs.some((o) => o !== t && this.tubAlive(o) && (o.state === 'seek' || o.state === 'warn' || o.state === 'pour'));
-      const spd = t.enr ? 1.4 : 1;
+      const spd = t.enr ? 1.7 : 1;
       switch (t.state) {
         case 'move':
           const lane = t.lane;                                              // after the split each tub patrols its own half (they drift apart, never as a pair)
           t.x += t.dir * (0.9 + phase * 0.35) * spd * (t.big ? 0.8 : 1) * (t.spd || 1);
           if (lane) { if (t.x < lane[0]) t.dir = 1; else if (t.x > lane[1] - tw) t.dir = -1; }
           if (t.x < tlo) { t.x = tlo; t.dir = 1; } if (t.x > thi) { t.x = thi; t.dir = -1; }
-          if (t.t >= 80 - phase * 8 - (t.enr ? 18 : 0)) {
+          if (t.t >= 80 - phase * 8 - (t.enr ? 26 : 0)) {
             t.cycle++;
             if (t.cycle % 2 === 1 || other) { next('fan'); } else { next('seek'); }                  // (only one tub pours at a time)
           }
@@ -810,7 +810,7 @@
         case 'fan': {                                                     // water drops from the shower head, fanned downwards
           if (t.t === 1) this.emit('tubFan', { x: tcx(), y: t.y + 30 * sc });
           if (t.t === 12) {
-            const n = [0, 3, 4, 5][phase] + (t.big ? 1 : 0);
+            const n = [0, 3, 4, 5][phase] + (t.big ? 1 : 0) + (t.enr ? 1 : 0);
             for (let k = 0; k < n; k++) { const a = (k - (n - 1) / 2) * 0.34; this.bossProj.push({ kind: 'inv', sub: 4, x: tcx() - 2, y: t.y + 50 * sc, w: 5, h: 8, vx: Math.sin(a) * 1.9, vy: Math.cos(a) * 1.9, seed: k }); }
           }
           if (t.t >= 32) next('move');
@@ -818,10 +818,10 @@
         }
         case 'seek':                                                      // slides over to where you are...
           t.x += Math.max(-2.1 * spd, Math.min(2.1 * spd, (pcx - 29 * sc - t.x) * 0.08)); t.x = Math.max(tlo, Math.min(thi, t.x));
-          if (t.t >= 42 - phase * 4) { next('warn'); this.emit('tubWarn', { x: tcx(), y: t.y + 50 * sc }); }
+          if (t.t >= 42 - phase * 4 - (t.enr ? 6 : 0)) { next('warn'); this.emit('tubWarn', { x: tcx(), y: t.y + 50 * sc }); }
           break;
         case 'warn':                                                      // ...stops, and the shower starts to drip: get out from under it
-          if (t.t >= 52 - phase * 8) { next('pour'); this.emit('tubPour', { x: tcx(), y: t.y + 50 * sc }); }
+          if (t.t >= 52 - phase * 8 - (t.enr ? 8 : 0)) { next('pour'); this.emit('tubPour', { x: tcx(), y: t.y + 50 * sc }); }
           break;
         case 'pour': {
           if (phase === 3 || t.enr) t.x += Math.sign(pcx - 29 * sc - t.x) * 0.6;
