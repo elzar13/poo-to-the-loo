@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Funk Runner</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #0d0e17; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: "Courier New", ui-monospace, monospace; }
+
+  /* The game always keeps its 384:224 shape and scales to whatever space it is given
+     (a whole page, or an <iframe> of any size). */
+  #stage {
+    position: relative;
+    width: min(100vw, calc(100vh * var(--ar-w, 384) / var(--ar-h, 224)));
+    aspect-ratio: var(--ar-w, 384) / var(--ar-h, 224);
+    container-type: inline-size;
+    background: #1a1c2c;
+    user-select: none; -webkit-user-select: none; touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+
+  /* small buttons in the corner */
+  #corner { position: absolute; top: 1.6cqw; right: 1.6cqw; display: flex; gap: 1cqw; z-index: 3; }
+  #corner button {
+    font-size: clamp(12px, 2.6cqw, 26px); line-height: 1; padding: .5cqw .9cqw; cursor: pointer;
+    background: rgba(26,28,44,.65); color: #f4f4f4; border: 1px solid rgba(115,239,247,.5); border-radius: 4px;
+  }
+  #btn-menu, #btn-disc { display: none; }
+  #stage[data-state="title"] #btn-disc { display: block; }
+  #stage[data-state="playing"] #btn-menu, #stage[data-state="title"] #btn-menu, #stage[data-state="select"] #btn-menu, #stage[data-state="scores"] #btn-menu { display: block; }
+  #corner button:hover { background: rgba(59,93,201,.8); }
+  #vol-wrap { position: relative; display: flex; }
+  #vol-pop { position: absolute; top: 118%; right: 0; width: 22cqw; padding: 1.2cqw 1.6cqw; display: flex; align-items: center;
+    background: rgba(26,28,44,.92); border: 1px solid rgba(115,239,247,.5); border-radius: 4px; }
+  #vol-pop[hidden] { display: none; }
+  #stage[data-state="playing"] #vol-pop { top: auto; bottom: 118%; }
+  #vol-range { width: 100%; margin: 0; cursor: pointer; accent-color: #ffcd75; }
+  #corner.vol-open { opacity: 1 !important; }
+  #stage[data-state="playing"] #corner { top: auto; bottom: 1.2cqw; right: 1.2cqw; opacity: .55; }
+
+  /* name entry (a real <input> so phones can bring up their keyboard) */
+  #nameform { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 4; margin: 0; }
+  #nameform[hidden] { display: none; }
+  #nameform .box {
+    width: 62cqw; padding: 3cqw 3cqw 2.4cqw; text-align: center; color: #f4f4f4;
+    background: rgba(26,28,44,.94); border: .35cqw solid #73eff7; box-shadow: 0 0 0 .35cqw #1a1c2c, 0 1cqw 4cqw rgba(0,0,0,.5);
+  }
+  #nameform h2 { margin: 0 0 .6cqw; font-size: 4.6cqw; letter-spacing: .2cqw; color: #ffcd75; text-shadow: .45cqw .45cqw 0 #b13e53; }
+  #nf-score { font-size: 3.2cqw; margin-bottom: 1.8cqw; color: #73eff7; font-weight: bold; }
+  #nameform label { display: block; font-size: 2.3cqw; color: #94b0c2; margin-bottom: .8cqw; }
+  #nf-name {
+    width: 78%; box-sizing: border-box; font: bold 4cqw "Courier New", monospace; text-transform: uppercase; text-align: center;
+    padding: 1cqw; color: #f4f4f4; background: #29366f; border: .3cqw solid #3b5dc9; border-radius: 0; outline: none; letter-spacing: .3cqw;
+  }
+  #nf-name:focus { border-color: #ffcd75; }
+  #nameform .row { margin-top: 2cqw; display: flex; gap: 2cqw; justify-content: center; }
+  #nameform button {
+    font: bold 2.8cqw "Courier New", monospace; padding: 1cqw 3cqw; cursor: pointer; border-radius: 0; border: .3cqw solid #1a1c2c;
+  }
+  #nf-submit { background: #38b764; color: #1a1c2c; box-shadow: 0 .5cqw 0 #257179; }
+  #nf-skip { background: #566c86; color: #f4f4f4; box-shadow: 0 .5cqw 0 #333c57; }
+  #nameform button:disabled { opacity: .5; cursor: default; }
+  #nf-msg { height: 3cqw; margin-top: 1.4cqw; font-size: 2.3cqw; color: #ef7d57; }
+
+  /* on-screen buttons: only on touch screens */
+  #touch { display: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 0 3cqw 3cqw; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+  #touch button {
+    pointer-events: auto; width: 15cqw; height: 15cqw; border-radius: 50%; font-size: 6cqw; color: #f4f4f4; cursor: pointer;
+    background: rgba(26,28,44,.45); border: .5cqw solid rgba(244,244,244,.55); touch-action: none;
+  }
+  #touch button.down { background: rgba(115,239,247,.45); }
+  #touch .dpad { display: flex; gap: 2.5cqw; }
+  #touch .acts { display: flex; gap: 2.5cqw; align-items: flex-end; }
+  #t-up, .grip { display: none; }
+  #t-fire { display: none; }
+  #stage[data-fire="1"] #t-fire { display: block; }
+  #t-jump { width: 18cqw; height: 18cqw; font-size: 3.6cqw; font-weight: bold; font-family: inherit; }
+  @media (pointer: coarse) {
+    #touch { display: flex; }
+    #stage:not([data-state="playing"]) #touch { display: none; }
+  }
+  /* PHONE HELD SIDEWAYS: the game shrinks a little and the buttons live in the black bars on either side, so thumbs never cover the play area.
+     Left bar = the d-pad (up, left, right, down). Right bar = fire (poop) above jump. */
+  @media (pointer: coarse) and (orientation: landscape) {
+    #stage { width: min(calc(100vw - 2 * var(--gut, 41.5vh)), calc(100vh * var(--ar-w, 384) / var(--ar-h, 224))); }
+    #touch { left: calc(-1 * var(--gut, 41.5vh)); right: calc(-1 * var(--gut, 41.5vh)); top: 0; bottom: 0; padding: 0 2vh; align-items: center; }
+    #touch button { width: 12.5vh; height: 12.5vh; font-size: 5vh; }
+    /* the d-pad is ONE touch area (slide your thumb between arrows, or hold two for a diagonal). Drag the little cross in its middle to move the whole pad. */
+    #touch .dpad { display: grid; grid-template: repeat(3, 12.5vh) / repeat(3, 12.5vh); gap: 0; pointer-events: auto; touch-action: none; position: relative; transform: translate(var(--bx, 0px), var(--by, 0px)); }
+    #touch .dpad button { pointer-events: none; }
+    #touch .dpad.moving button { border-color: #ffcd75; }
+    #t-up { display: block; grid-area: 1 / 2; } #t-left { grid-area: 2 / 1; } #t-right { grid-area: 2 / 3; } #t-down { grid-area: 3 / 2; }
+    #touch .acts { flex-direction: column; align-items: center; gap: 2.5vh; }
+    #touch #t-jump { width: 25vh; height: 25vh; font-size: 5vh; }
+    #touch #t-fire { width: 21vh; height: 21vh; font-size: 10vh; display: block; }
+    /* FIRE keeps its place above JUMP all the time (so JUMP never moves when it appears); until you can shoot it is only a faint outline */
+    #touch #t-fire:not(.on) { opacity: .22; border-style: dashed; pointer-events: none; }
+    #touch #t-fire:not(.on) .lbl { visibility: hidden; }
+    /* JUMP and FIRE can be dragged by the little cross in their corner (saved); double-tap the cross to put one back */
+    #touch #t-fire, #touch #t-jump { position: relative; transform: translate(var(--bx, 0px), var(--by, 0px)); }
+    #touch .grip { display: flex; position: absolute; top: -4.5vh; left: -4.5vh; width: 7.5vh; height: 7.5vh; align-items: center; justify-content: center; font-style: normal; font-size: 4.2vh; color: rgba(244,244,244,.75); background: rgba(26,28,44,.8); border: .3vh solid rgba(244,244,244,.55); border-radius: 50%; pointer-events: auto; touch-action: none; }
+    #touch .dpad > .grip { top: -8.5vh; left: 0; }
+    #touch .grip.moving { color: #ffcd75; border-color: #ffcd75; }
+  }
+  @media (pointer: coarse) and (orientation: portrait) {
+    /* (a phone held upright is too narrow for side bars: the buttons float over the game, with the menu / sound / fullscreen buttons in the gap between them) */
+    #touch button { width: 12.5cqw; height: 12.5cqw; font-size: 5cqw; }
+    #t-jump { width: 16cqw; height: 16cqw; font-size: 3.4cqw; }
+    #stage[data-state="playing"] #corner { right: auto; left: 56%; transform: translateX(-50%); bottom: 1.2cqw; opacity: .75; }
+  }
+
+  noscript { color: #f4f4f4; position: absolute; }
+</style>
+</head>
+<body>
+<div id="stage" data-state="loading">
+  <canvas id="game" tabindex="0" aria-label="Funk Runner game"></canvas>
+
+  <div id="corner">
+    <button id="btn-disc" type="button" title="Disclaimer" aria-label="Disclaimer">!</button>
+    <button id="btn-menu" type="button" title="Menu / sound settings (Esc)" aria-label="Menu">&#x2630;</button>
+    <div id="vol-wrap">
+      <button id="btn-mute" type="button" title="Volume (M = mute)" aria-label="Volume">&#x1F50A;</button>
+      <div id="vol-pop" hidden>
+        <input id="vol-range" type="range" min="0" max="100" step="1" value="100" aria-label="Master volume">
+      </div>
+    </div>
+    <button id="btn-full" type="button" title="Fullscreen (F)" aria-label="Fullscreen">&#x26F6;</button>
+  </div>
+
+  <form id="nameform" hidden autocomplete="off">
+    <div class="box">
+      <h2>NICE RUN!</h2>
+      <div id="nf-score"></div>
+      <label for="nf-name">ENTER YOUR NAME FOR THE SCOREBOARD</label>
+      <input id="nf-name" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YOUR NAME">
+      <div class="row">
+        <button id="nf-submit" type="submit">SAVE SCORE</button>
+        <button id="nf-skip" type="button">SKIP</button>
+      </div>
+      <div id="nf-msg" aria-live="polite"></div>
+    </div>
+  </form>
+
+  <div id="touch" aria-hidden="true">
+    <div class="dpad"><button id="t-up" type="button">&#9650;</button><button id="t-left" type="button">&#9664;</button><button id="t-down" type="button">&#9660;</button><i id="t-grip" class="grip">&#10021;</i><button id="t-right" type="button">&#9654;</button></div>
+    <div class="acts"><button id="t-fire" type="button"><span class="lbl">&#x1F4A9;</span><i class="grip">&#10021;</i></button><button id="t-jump" type="button"><span class="lbl">JUMP</span><i class="grip">&#10021;</i></button></div>
+  </div>
+
+  <noscript>This game needs JavaScript.</noscript>
+</div>
+
+<!-- order matters -->
+<script src="js/sprites-data.js"></script>
+<script src="js/config.js"></script>
+<script src="assets/manifest.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/levelkit.js"></script>
+<script src="js/level1.js"></script>
+<script src="js/level2.js"></script>
+<script src="js/level3.js"></script>
+<script src="js/leveltrain.js"></script>
+<script src="js/levelsewer.js"></script>
+<script src="js/levelratboss.js"></script>
+<script src="js/levelinvaders.js"></script>
+<script src="js/levelwinter.js"></script>
+<script src="js/levelsky.js"></script>
+<script src="js/levelgarbage.js"></script>
+<script src="js/leveltires.js"></script>
+<script src="js/levelviper.js"></script>
+<script src="js/levelcowgod.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/chase.js"></script>
+<script src="js/dodge.js"></script>
+<script src="js/viper.js"></script>
+<script src="js/cowgod.js"></script>
+<script src="js/leaderboard.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
