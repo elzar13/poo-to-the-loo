@@ -53,6 +53,7 @@
       stay: [190, 170, 150],                       // how long a fist stays down for you to shoot (keep it short enough that spamming cannot break an arm in ONE stay: 1 hit per 14 frames)
       balls: [1, 2, 3],                            // fireballs per fire attack
       discSpeed: [2.2, 2.5, 2.8], waveSpeed: [1.7, 2.0, 2.3],
+      fxHp: 4,                                     // the DISC and the WAVE can be shot out of the air: this many poops destroy one (no reward, being safe is the reward)
       bolts: [1, 2, 3], gasClouds: [2, 3, 4], gasLife: [150, 170, 190],
       maceWarn: [58, 52, 46], boltWarn: [42, 36, 30], gasWarn: [50, 44, 38], fireWind: 34, castWind: 30,
       // ---- the head stage: he summons powers (one list per stage as his health drops), then the shield drops for a while - shoot!
@@ -197,7 +198,7 @@
         }
         this.emit('cowFire', { x: h.x, y: h.y }); break;
       }
-      case 'disc': V.fx.push({ k: 'disc', x: h.x, y: h.y, w: 12, h: 12, dir: -side, st: 'dive', t: 0, home: h.x, y0: h.y, speed: per(V, 'discSpeed'), from: i }); this.emit('cowDisc', { x: h.x, y: h.y }); break;
+      case 'disc': V.fx.push({ k: 'disc', x: h.x, y: h.y, w: 12, h: 12, dir: -side, st: 'dive', t: 0, home: h.x, y0: h.y, speed: per(V, 'discSpeed'), from: i, hp: c.fxHp, flash: 0 }); this.emit('cowDisc', { x: h.x, y: h.y }); break;
       case 'mace': V.fx.push({ k: 'mace', x: clampX(px), st: 'warn', t: 0, warn: Math.round(per(V, 'maceWarn')), from: i }); this.emit('cowMaceWarn', { x: px, y: fl }); break;
       case 'bolt': {
         const n = per(V, 'bolts'), offs = [0, -66, 66], warn = Math.round(per(V, 'boltWarn'));
@@ -205,8 +206,8 @@
         this.emit('cowBoltWarn', { x: px, y: fl }); break;
       }
       case 'water': {
-        const n = per(V, 'waveSpeed'); V.fx.push({ k: 'wave', x: side < 0 ? -12 : this.W + 12, dir: -side, speed: n, h: 20, from: i, t: 0 });
-        if (V.phase >= 2) V.fx.push({ k: 'wave', delay: 70, x: side < 0 ? this.W + 12 : -12, dir: side, speed: n, h: 20, from: i, t: 0 });
+        const n = per(V, 'waveSpeed'); V.fx.push({ k: 'wave', x: side < 0 ? -12 : this.W + 12, dir: -side, speed: n, h: 20, from: i, t: 0, hp: c.fxHp, flash: 0 });
+        if (V.phase >= 2) V.fx.push({ k: 'wave', delay: 70, x: side < 0 ? this.W + 12 : -12, dir: side, speed: n, h: 20, from: i, t: 0, hp: c.fxHp, flash: 0 });
         this.emit('cowWave', { x: h.x, y: h.y }); break;
       }
       case 'gas': {
@@ -225,7 +226,7 @@
     for (let i = V.fx.length - 1; i >= 0; i--) {
       const e = V.fx[i];
       if (e.delay > 0) { e.delay--; continue; }
-      e.t++;
+      e.t++; if (e.flash > 0) e.flash--;
       switch (e.k) {
         case 'fireball':
           e.vy += e.g; e.x += e.vx; e.y += e.vy;
@@ -381,6 +382,15 @@
   P.cowShotHit = function (s) {
     const V = this.cow, fl = V.cfg.floor; if (V.st === 'dying' || V.st === 'dead' || V.st === 'intro') return false;
     const x = s.x + 3, y = s.y + 3;
+    for (let i = V.fx.length - 1; i >= 0; i--) {                                              // a chasing DISC or WAVE: four poops destroy it
+      const e = V.fx[i]; if ((e.k !== 'disc' && e.k !== 'wave') || e.delay > 0) continue;
+      const bx = e.k === 'disc' ? { x: e.x - 10, y: e.y - 10, w: 20, h: 20 } : { x: e.x - 14, y: fl - e.h - 8, w: 28, h: e.h + 10 };
+      if (!overlap(s, bx)) continue;
+      e.hp = (e.hp == null ? V.cfg.fxHp : e.hp) - 1; e.flash = 8;
+      if (e.hp <= 0) { V.fx.splice(i, 1); this.emit('cowFxDie', { x: e.x, y: e.k === 'disc' ? e.y : fl - 10, kind: e.k }); }
+      else this.emit('cowFxHit', { x: e.x, y: e.k === 'disc' ? e.y : fl - 10, hp: e.hp, kind: e.k });
+      return true;
+    }
     if (V.st === 'head') {
       const b = this.cowHeadBox(); if (b.h <= 0 || !overlap(s, b)) return false;
       if (!V.open) { this.emit('cowShield', { x, y }); return true; }                              // the shield is up: the poop bounces off

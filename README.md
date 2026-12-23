@@ -185,7 +185,7 @@ SOUND has sliders for MASTER, MUSIC and SOUND FX (arrows or drag; remembered in 
 There is no "exit game" button: browsers don't let a page close its own tab.
 
 ## Level 3: the train
-`js/leveltrain.js` - run along the roofs of a freight train; the pits are the gaps between the cars. 240 columns, 200 s, 48 poops, one checkpoint (plus a coal-heap staircase up to the flag) (cols 124 and 212), two golden poops, a visa. The goose boss is now level 4 (the finale).
+`js/leveltrain.js` - run along the roofs of a freight train; the pits are the gaps between the cars. 240 columns, 200 s, 48 poops, one checkpoint (a coal-heap staircase up the tender to the flag, a blue fella sitting on it; the locomotive stands level with the last freight car) (cols 124 and 212), two golden poops, a visa. The goose boss is now level 4 (the finale).
 The background `assets/bg_train.png` (1560x224) is the four train pictures side by side (originals in `assets/sources/train_1.jpg`-`train_4.jpg`), cropped so the pictures' own train roofs are cut off and the game's roof tiles take their place at y=192 (everything below is dark = the pits), with 24 px soft blends at the joins. Panel order: market, market with gate, ghat, station. The tiles are still placeholder steel: `assets/tiles_train.png` (112x16, same 7-tile layout as `tiles2.png`; tiles 1 and 2 are the roof and the car side).
 
 ## Crouch
@@ -285,6 +285,8 @@ How the second fight works (`updateEye()`):
 
 ## Recent changes
 - **Lives carry over** between levels (finish with 2, start the next with 2; the cap is `lifeCap` in `js/config.js`). Starting from the level picker gives the normal 3.
+- **Cow God:** the chasing DISC and WAVE can be shot out of the air (`fxHp: 4` poops in `js/cowgod.js`, no reward: being safe is the reward).
+- **Collection voices:** every creature with a `sound:` in `CONFIG.collection` speaks when clicked (the Rat King plays a 7-second version; the full `sfx_ratkingfull` loops through the whole second fight, THE EYE).
 - **Phone, sideways:** the menus get a d-pad (left bar) and OK / BACK buttons (right bar); the d-pad has no up arrow (JUMP is its own button); the corner fullscreen button cycles SCREEN SIZE (NORMAL / BIG / MAX).
 - **Volume slider:** the speaker button in the corner mutes/unmutes AND opens a small master-volume slider (M also mutes; the pause menu keeps the full mixer).
 - **Shoot hint:** the first golden poop on level 1 shows "PRESS SHIFT TO SHOOT" (uses whatever key the player has set). Other levels don't.

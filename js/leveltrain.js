@@ -84,20 +84,20 @@
   // --- car 8: stepping back down, a second checkpoint before the last coupling ---------------
   B.raise(209, 224, 1);                       // (gap 206-208)
   B.flyer(215, 7, 30);
-  B.sitter(219, 1, G - 1 - 1);
   B.coinRow(218, 9, 2);
 
   // --- the locomotive: the last stretch is the coal tender, cab and boiler of a steam engine; the flag is on the boiler --------------------------------------------------------------------
-  B.ground(227, 239);                         // (gap 225-226)
+  B.raise(227, 239, 1);                       // (gap 225-226) the locomotive stands one tile higher, level with the last freight car
   // the coal heap in the tender: a staircase of coal up towards the flag (the pole is far taller than one jump)
-  [[229, 1], [230, 2], [231, 3], [232, 4], [233, 5], [234, 5]].forEach(([c, h]) => B.raise(c, c, h));
-  B.coinRow(229, B.G - 3, 1); B.coinRow(231, B.G - 5, 1); B.coinRow(233, B.G - 7, 1);
+  [[227, 2], [228, 3], [229, 4], [230, 5], [231, 6], [232, 7]].forEach(([c, h]) => B.raise(c, c, h));        // (heights from the old floor row: 1 to 6 tiles above the new roof)
+  B.coinRow(228, B.G - 5, 1); B.coinRow(230, B.G - 7, 1); B.coinRow(232, B.G - 9, 1);
+  B.sitter(231, 1, G - 7);                    // the blue fella (moved here from car 8) sits on the step before the top: jump over him to reach the flag
   B.rareWalker('railfella', 80, B.G - 1, 3);     // the rare Rail Fella (about 1 run in 10): a gold-lit walker on the roof; stomp or shoot him 3 times
   B.goal(236, 4);
 
   // what each stretch of floor is, for the artwork (game.js draws coaches / freight cars / platforms from this)
   const out = B.build();
-  out.coal = { from: 229, to: 234 };            // tiles above the floor in these columns are drawn as lumps of coal
+  out.coal = { from: 227, to: 232 };            // tiles above the floor in these columns are drawn as lumps of coal
   out.cars = [
     { from: 0, to: 13, style: 'platform' }, { from: 16, to: 39, style: 'coach' }, { from: 43, to: 66, style: 'freight' },
     { from: 70, to: 95, style: 'coach' }, { from: 99, to: 118, style: 'freight' }, { from: 122, to: 147, style: 'coach' },

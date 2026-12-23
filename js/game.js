@@ -225,7 +225,7 @@
       if (bottom) R_(x, y + 13, T, 3, '#5c5a68');
       return true;
     }
-    if (k === 'loco' && w.level.coal && c >= w.level.coal.from && c <= w.level.coal.to) return drawCoalTile(w, d, c, r, x, y);
+    if (k === 'loco' && w.level.coal && c >= w.level.coal.from && c <= w.level.coal.to && r < w.level.rows - 3) return drawCoalTile(w, d, c, r, x, y);
     if (k === 'loco') return drawLocoTile(w, d, c, r, x, y, lc, car, bottom);
     const coach = k === 'coach';
     if (d === 0) {                                   // roof slab (the part you stand on) + gutter + upper wall
@@ -275,11 +275,30 @@
     return true;
   }
 
+  // the bottom row of the locomotive: the chassis, small wheels under the tender, three big red driving wheels joined by a rod, a small front wheel, and the rail
+  function drawLocoUnder(w, c, r, x, y, lc) {
+    const hi = '#8088a6', red = '#b0302a';
+    R_(x, y, T, T, '#16161c'); R_(x, y, T, 3, '#2a2c3a'); R_(x, y, T, 1, '#505673');            // the frame
+    if (w.tileAt(c - 1, r) === 0 && lc === 0) R_(x, y, 2, T, '#0c0c10');
+    const wheel = (cx, rad) => {
+      const cy = y + 14 - rad;
+      for (let i = 0; i < rad * 2; i++) { const dy = rad - i - 0.5, hw = Math.round(Math.sqrt(Math.max(0, rad * rad - dy * dy))); R_(cx - hw, cy - rad + i, hw * 2, 1, i < 2 ? '#e0584c' : red); }
+      R_(cx - 1, cy - 1, 3, 3, '#3e4358'); R_(cx, cy, 1, 1, '#c8c8d4');
+      if (rad >= 7) { R_(cx - rad + 2, cy, 1, 1, '#3a0e0c'); R_(cx + rad - 3, cy, 1, 1, '#3a0e0c'); R_(cx, cy - rad + 2, 1, 1, '#3a0e0c'); R_(cx, cy + rad - 3, 1, 1, '#3a0e0c'); }
+    };
+    if (lc >= 6 && lc <= 10) R_(x, y + 5, T, 2, '#9a9aa6');                                      // the side rod joining the driving wheels
+    if (lc === 1 || lc === 3) wheel(x + 8, 6);                                                    // tender wheels
+    else if (lc === 6 || lc === 8 || lc === 10) wheel(x + 8, 8);                                  // driving wheels
+    else if (lc === 12) wheel(x + 8, 5);                                                          // the little front wheel
+    R_(x, y + 14, T, 2, '#7a7a88'); R_(x, y + 14, T, 1, '#a8a8b8');                              // the rail
+  }
+
   // the steam locomotive at the end of the train level: coal tender (lc 0-3), cab (4-7), boiler (8-12) with brass bands, a dome, a chimney
-  function drawLocoTile(w, d, c, r, x, y, lc, car, bottom) {
+  function drawLocoTile(w, d0, c, r, x, y, lc, car, bottom) {
+    const rr = r - (w.level.rows - 3);                 // 0 = the roof you run on, 1 = the body, 2 = the wheels and the rail
     const blk = '#3a3f52', hi = '#8088a6', brass = '#d8a838', brassD = '#9a7420', red = '#b0302a';
     const tender = lc <= 3, cab = lc >= 4 && lc <= 7;
-    if (d === 0) {                                     // the top you run on
+    if (rr === 0) {                                     // the top you run on
       R_(x, y, T, T, blk); R_(x, y, T, 2, hi); R_(x, y + 2, T, 1, '#16161c');
       if (tender) {
         R_(x, y, T, 1, '#6a6a78');
@@ -290,7 +309,7 @@
       if (lc === 9 || lc === 6 + 6) { /* brass band is drawn below as well */ }
       // things standing on the boiler, drawn behind the player: dome, whistle, chimney (with steam)
       if (lc === 11) { for (let i = 0; i < 8; i++) { const hw = Math.round(Math.sqrt(64 - i * i * 1.0)); R_(x + 8 - hw + 2, y - 8 + i, hw * 2, 1, i < 2 ? '#f0cc60' : brass); } R_(x + 2, y - 1, 16, 1, brassD); }
-      if (lc === 8) {
+      if (lc === 10) {                                  // the chimney now stands on the far side of the flag pole
         R_(x + 3, y - 30, 10, 30, blk); R_(x + 4, y - 30, 2, 30, hi); R_(x + 1, y - 34, 14, 5, blk); R_(x + 2, y - 34, 12, 1, '#6a6a78');
         R_(x + 3, y - 12, 10, 2, brass); R_(x + 3, y - 14, 10, 1, brassD);
         for (let i = 0; i < 5; i++) {                  // steam puffs drifting up and sideways
@@ -301,6 +320,7 @@
       return true;
     }
     // sides
+    if (rr >= 2) { drawLocoUnder(w, c, r, x, y, lc); return true; }
     R_(x, y, T, T, blk);
     R_(x, y, T, 1, '#16161c');
     if (tender) {
@@ -320,20 +340,9 @@
       if (lc === 8) { R_(x + 4, y + 3, 8, 5, '#16161c'); R_(x + 6, y + 4, 4, 3, '#f2c874'); }                                          // a lamp / gauge
       R_(x, y + 11, T, 1, red); R_(x, y + 12, T, 1, brassD);
     }
-    // running board + the tops of the big red wheels with side rods
-    R_(x, y + 13, T, 3, '#16161c');
-    if (bottom) {
-      if (lc >= 5) {
-        const cx = x + 8, cy = y + 16;
-        for (let i = 0; i < 8; i++) { const hw = Math.round(Math.sqrt(64 - i * i)); }
-        for (let i = 0; i < 9; i++) { const hw = Math.round(Math.sqrt(Math.max(0, 81 - (8 - i) * (8 - i)))); R_(cx - hw, y + 7 + i, hw * 2, 1, i === 0 ? '#e0584c' : red); }
-        R_(cx - 2, y + 12, 4, 4, '#3e4358'); R_(cx - 1, y + 13, 2, 2, '#8a8a96');
-        R_(cx - 7, y + 10, 1, 4, '#3a0e0c'); R_(cx + 6, y + 10, 1, 4, '#3a0e0c');
-        R_(x, y + 12, T, 1, '#9a9aa6');                                                     // side rod
-      } else { R_(x + 3, y + 11, 10, 5, '#505673'); R_(x + 4, y + 12, 8, 1, '#6a6a78'); }
-    }
+    R_(x, y + 13, T, 3, '#16161c');                                                  // running board
     if (lc === 12 && w.tileAt(c + 1, r) === 0) { R_(x + T - 3, y + 2, 3, 11, '#16161c'); R_(x + T - 5, y + 5, 2, 5, brass); }
-    if (lc === 0 && w.tileAt(c - 1, r) === 0) { R_(x, y, 2, T, '#16161c'); if (d === 1) { R_(x - 4, y + 5, 4, 5, '#9aa2ac'); R_(x - 5, y + 4, 1, 7, '#c6ccd4'); } }
+    if (lc === 0 && w.tileAt(c - 1, r) === 0) { R_(x, y, 2, T, '#16161c'); if (rr === 1) { R_(x - 4, y + 5, 4, 5, '#9aa2ac'); R_(x - 5, y + 4, 1, 7, '#c6ccd4'); } }
     return true;
   }
 
@@ -796,7 +805,7 @@
       if (l.note) text(l.note, 214 + OX(), ly, { align: 'right', color: COL.gray });
       text(fmt(l.value), 304 + OX(), ly, { align: 'right', color: l.total ? COL.yellow : COL.white });
     });
-    if (t > last.at + 20 && ((tickN >> 5) & 1)) text(hasNext() ? 'PRESS ENTER FOR LEVEL ' + (levelIndex + 2) : 'PRESS ENTER', VW / 2, R.y + R.h - 12, { align: 'center', color: COL.cyan });
+    if (t > last.at + 20 && ((tickN >> 5) & 1)) text(practice ? 'PRESS ENTER FOR LEVEL SELECT' : hasNext() ? 'PRESS ENTER FOR LEVEL ' + (levelIndex + 2) : 'PRESS ENTER', VW / 2, R.y + R.h - 12, { align: 'center', color: COL.cyan });
     if (cr > 0) {                                                          // cracks spreading out from the middle, in waves
       const ox = R.x + R.w / 2, oy = R.y + R.h / 2, hot = t > 235;
       if (hot) { const gl = Math.min(0.55, (t - 235) / 70); ctx.fillStyle = 'rgba(255,40,30,' + gl + ')'; ctx.fillRect(ox - 22, oy - 14, 44, 28); }       // something red glowing behind it
@@ -1461,7 +1470,7 @@
         }
         case 'disc': {
           const ds = SH('cowdisc'); glow(e.x, e.y, 14, 0.3, '255,214,90');
-          if (ds) ctx.drawImage(ds.img, (((w.t >> 2) + Math.floor(e.x / 40)) % 6) * ds.fw, 0, ds.fw, ds.fh, Math.round(e.x - ds.fw / 2), Math.round(e.y - ds.fh / 2), ds.fw, ds.fh);
+          if (ds) { const df = (((w.t >> 2) + Math.floor(e.x / 40)) % 6) * ds.fw; ctx.drawImage(ds.img, df, 0, ds.fw, ds.fh, Math.round(e.x - ds.fw / 2), Math.round(e.y - ds.fh / 2), ds.fw, ds.fh); if (e.flash > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.8; ctx.drawImage(ds.img, df, 0, ds.fw, ds.fh, Math.round(e.x - ds.fw / 2), Math.round(e.y - ds.fh / 2), ds.fw, ds.fh); ctx.restore(); } }
           break;
         }
         case 'mace': {
@@ -1498,7 +1507,7 @@
         }
         case 'wave': {
           const ws = SH('cowwave');
-          if (ws) { ctx.save(); ctx.translate(Math.round(e.x + e.dir * 12), 0); ctx.scale(e.dir, 1); ctx.drawImage(ws.img, ((w.t >> 3) & 3) * ws.fw, 0, ws.fw, ws.fh, -ws.fw, fl + 1 - ws.fh, ws.fw, ws.fh); ctx.restore(); }     // its front edge is the front of the hurting part
+          if (ws) { ctx.save(); ctx.translate(Math.round(e.x + e.dir * 12), 0); ctx.scale(e.dir, 1); ctx.drawImage(ws.img, ((w.t >> 3) & 3) * ws.fw, 0, ws.fw, ws.fh, -ws.fw, fl + 1 - ws.fh, ws.fw, ws.fh); if (e.flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.8; ctx.drawImage(ws.img, ((w.t >> 3) & 3) * ws.fw, 0, ws.fw, ws.fh, -ws.fw, fl + 1 - ws.fh, ws.fw, ws.fh); } ctx.restore(); }     // its front edge is the front of the hurting part
           break;
         }
         case 'gas': {
@@ -2018,7 +2027,7 @@
       text(bossNote.name + ' BEATEN  ' + bossNote.n + '/' + bossNote.need, VW / 2 + OX(), y + h + 8, { align: 'center', color: bossNote.done ? COL.green : COL.cyan });
       if (bossNote.fresh) text('NEW! ADDED TO COLLECTION', VW / 2 + OX(), y + h + 19, { align: 'center', color: COL.yellow });
     }
-    if (stateT > tallyLines[tallyLines.length - 1].at + 20 && ((tickN >> 5) & 1)) text(hasNext() ? 'PRESS ENTER FOR LEVEL ' + (levelIndex + 2) : 'PRESS ENTER', VW / 2, y + h - 12, { align: 'center', color: COL.cyan });
+    if (stateT > tallyLines[tallyLines.length - 1].at + 20 && ((tickN >> 5) & 1)) text(practice ? 'PRESS ENTER FOR LEVEL SELECT' : hasNext() ? 'PRESS ENTER FOR LEVEL ' + (levelIndex + 2) : 'PRESS ENTER', VW / 2, y + h - 12, { align: 'center', color: COL.cyan });
   }
 
   function drawGameOver() {
@@ -2459,6 +2468,8 @@
         case 'cowSlamWarn': Au.sfx('rumble'); shake = 4; break;
         case 'cowSlam': Au.sfx('stomp'); Au.sfx('crumble'); shake = 18; addParts(e.x, e.y - 2, 18, '#d8c8a0', 2.6, 0.9); addParts(e.x, e.y - 2, 8, '#4a8ad8', 2, 0.6); break;
         case 'cowHit': Au.sfx('clank'); addParts(e.x, e.y, 8, '#ffffff', 1.8, 0.4); addParts(e.x, e.y, 5, '#4a8ad8', 1.6, 0.4); break;
+        case 'cowFxHit': Au.sfx('clank'); addParts(e.x, e.y, 6, e.kind === 'wave' ? '#bfe6ff' : '#ffd23f', 1.8, 0.4); addParts(e.x, e.y, 3, '#ffffff', 1.4, 0.3); break;
+        case 'cowFxDie': Au.sfx('stomp'); addParts(e.x, e.y, 16, e.kind === 'wave' ? '#9ad8ff' : '#ffd23f', 2.4, 0.7); addParts(e.x, e.y, 8, '#ffffff', 1.8, 0.5); shake = 4; break;
         case 'cowBlock': Au.sfx('tick'); addParts(e.x, e.y, 3, '#ffffff', 1.2, 0.3); break;
         case 'cowDrop': if (e.n) { Au.sfx('power'); popup(e.x, e.y - 14, '+' + e.n + ' POOPS!', COL.yellow); addParts(e.x, e.y, 14, '#c8873a', 2.2, 1.2); } else popup(VW / 2, e.y, 'ALL ARMS BROKEN! +' + e.points, COL.yellow); break;
         case 'cowArmBreak': Au.sfx('machineboom'); moo(); shake = 26; addParts(e.x, e.y, 30, '#4a8ad8', 3, 1); addParts(e.x, e.y, 16, '#ffd23f', 2.6, 0.8); popup(e.x, e.y - 30, 'ARM BROKEN!  ' + e.left + ' LEFT', COL.yellow); break;
@@ -2661,6 +2672,7 @@
         tallyLines.forEach((l) => { if (stateT === l.at) FR.Audio.sfx(l.total ? 'checkpoint' : 'coin'); });
         if (I.take('start')) {
           if (stateT < last.at + 20) stateT = last.at + 20;
+          else if (practice) { FR.Audio.sfx('select'); selIdx = Math.min(levelIndex + (hasNext() ? 1 : 0), FR.LEVELS.length - 1); selShow(); setState('select'); }       // a level picked from LEVEL SELECT goes back to LEVEL SELECT (the next level is highlighted)
           else if (hasNext()) { FR.Audio.sfx('select'); runScore = world.finalScore; runLives = world.lives; levelIndex++; startLevel(); }
           else if (practice) setState('title');
           else startCredits();
@@ -2695,6 +2707,8 @@
     }
     I.take('pause');
     if (state !== 'playing') padPlaced = false;
+    { const E = world && world.eye, want = state === 'playing' && !!E && world.status === 'playing' && !world.fake && E.state !== 'sleep' && E.state !== 'dying' && E.state !== 'dead';     // the Rat King's theme loops for the whole second fight
+      if (want && !FR.Audio.isLooping()) FR.Audio.loopSfx('ratkingfull'); else if (!want && FR.Audio.isLooping()) FR.Audio.stopLoop(); }
   }
   let padPlaced = false;
   const IDLE = { left: false, right: false, jump: false, jumpPressed: false };
@@ -2842,7 +2856,7 @@
     const r = canvas.getBoundingClientRect();
     return { x: (e.clientX - r.left) / r.width * VW, y: (e.clientY - r.top) / r.height * VH };
   }
-  function collSound(i) { const L = collList(), c = L[Math.min(i, L.length - 1)]; if (c && c.sound && collFound(c.id)) FR.Audio.sfx(c.sound); }          // click a creature you have found: it makes its sound (CONFIG.collection: sound)
+  function collSound(i) { const L = collList(), c = L[Math.min(i, L.length - 1)]; if (c && c.sound && collFound(c.id)) { if (c.sound === 'moo') moo(1 + Math.floor(Math.random() * 3)); else FR.Audio.sfx(c.sound); } }          // click a creature you have found: it makes its sound (CONFIG.collection: sound)
   function menuPointer(e, kind) {
     if (MENU.listen) { if (kind === 'down') stopListen(); return; }
     const pt = menuPoint(e);

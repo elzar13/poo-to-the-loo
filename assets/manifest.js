@@ -314,6 +314,10 @@
       sfx_select:     'sfx/select.wav',
       // the goose boss: three honks (played at random while it flies) and two hisses (while it is on the ground)
       sfx_visashort: 'sfx/visashort.mp3', sfx_machineshort: 'sfx/machineshort.mp3',   // 2-second versions for the Collection page
+      sfx_yellowmenace: 'sfx/yellowmenace.mp3', sfx_ballfella: 'sfx/ballfella.mp3', sfx_oopsie: 'sfx/oopsie.mp3', sfx_betterchoice: 'sfx/betterchoice.mp3',      // Collection page voices (click a creature you have found)
+      sfx_biowarfare: 'sfx/biowarfare.mp3', sfx_rainbowserpent: 'sfx/rainbowserpent.mp3', sfx_ratking: 'sfx/ratking.mp3', sfx_ratkingfull: 'sfx/ratkingfull.mp3',   // (ratking = 7 s for the Collection; ratkingfull = the whole thing, looped through THE EYE fight)
+      sfx_luckyfella: 'sfx/luckyfella.mp3', sfx_bathtub: 'sfx/bathtub.mp3', sfx_theog: 'sfx/theog.mp3', sfx_moneyholder: 'sfx/moneyholder.mp3', sfx_whompabear: 'sfx/whompabear.mp3',
+      sfx_slavicfella: 'sfx/slavicfella.mp3', sfx_rulerofczars: 'sfx/rulerofczars.mp3', sfx_goldenczar: 'sfx/goldenczar.mp3',
       sfx_moo1: 'sfx/moo1.mp3', sfx_moo2: 'sfx/moo2.mp3', sfx_moo3: 'sfx/moo3.mp3',     // level 13: the Cow God's moos (random: when he appears, loses an arm, changes phase, dies)
       sfx_visa: 'sfx/visa.mp3',           // the visa theme: plays quietly for the 5 s of immunity (the first 8 s of the original file were near-silent and are cut)
       sfx_trainwhistle: 'sfx/trainwhistle.mp3',   // the steam trains (jungle) and the flying train fellas: a split-second train whistle when they die

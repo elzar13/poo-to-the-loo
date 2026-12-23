@@ -393,6 +393,7 @@
   };
 
   // ---------------------------------------------------------------- public API
+  let loopRef = null;                                      // the looping sfx that is playing (see loopSfx)
   const Audio = {
     // Call from inside a user gesture (key press, click, tap).
     unlock() {
@@ -527,8 +528,20 @@
       else if (/\d$/.test(name)) this.sfx(name.replace(/\d+$/, ''));          // honk2 / honk3 missing -> plain honk
     },
 
+    // a sound that repeats until stopLoop() (the Rat King's theme through the whole second fight)
+    loopSfx(name) {
+      if (!ctx) return; this.stopLoop();
+      const gn = (cfg().sfxGain || {})[name] || 1, buf = buffers['sfx_' + name];
+      if (buf) { const src = ctx.createBufferSource(), gx = ctx.createGain(); src.buffer = buf; src.loop = true; gx.gain.value = gn; src.connect(gx); gx.connect(sfxBus); src.start(); loopRef = { src, gn }; return; }
+      const med = media['sfx_' + name];
+      if (med && med.ok) { const a = med.el.cloneNode(true); a.loop = true; a.muted = muted; a.volume = Math.max(0, Math.min(1, sfxBase() * vols.master * gn)); const p = a.play(); if (p && p.catch) p.catch(() => {}); loopRef = { el: a, gn }; }
+    },
+    stopLoop() { if (!loopRef) return; try { if (loopRef.src) loopRef.src.stop(); if (loopRef.el) loopRef.el.pause(); } catch (e) { /* already stopped */ } loopRef = null; },
+    isLooping() { return !!loopRef; },
+
     setMuted(m) {
       muted = !!m;
+      if (loopRef && loopRef.el) loopRef.el.muted = muted;
       if (master) master.gain.setTargetAtTime(muted ? 0 : vols.master, ctx.currentTime, 0.02);
       if (override && override.el) override.el.muted = muted;
       if (layer && layer.el) layer.el.muted = muted;
@@ -552,6 +565,7 @@
         if (sfxBus) sfxBus.gain.setTargetAtTime(sfxBase(), t, 0.02);
       }
       if (override && override.el) override.el.volume = Math.max(0, Math.min(1, musicBase() * vols.master));
+      if (loopRef && loopRef.el) loopRef.el.volume = Math.max(0, Math.min(1, sfxBase() * vols.master * loopRef.gn));
       syncLayer();
     },
     toggleMute() { Audio.setMuted(!muted); return muted; },
