@@ -285,6 +285,7 @@ How the second fight works (`updateEye()`):
 
 ## Recent changes
 - **Lives carry over** between levels (finish with 2, start the next with 2; the cap is `lifeCap` in `js/config.js`). Starting from the level picker gives the normal 3.
+- **Phone, sideways:** the menus get a d-pad (left bar) and OK / BACK buttons (right bar); the d-pad has no up arrow (JUMP is its own button); the corner fullscreen button cycles SCREEN SIZE (NORMAL / BIG / MAX).
 - **Volume slider:** the speaker button in the corner mutes/unmutes AND opens a small master-volume slider (M also mutes; the pause menu keeps the full mixer).
 - **Shoot hint:** the first golden poop on level 1 shows "PRESS SHIFT TO SHOOT" (uses whatever key the player has set). Other levels don't.
 - **The Eye** mirrors to face you (`assets/eye.png` art looks LEFT).

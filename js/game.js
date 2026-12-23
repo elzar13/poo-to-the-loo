@@ -2628,6 +2628,7 @@
       case 'playing': {
         if (I.take('pause')) { openMenu(); break; }
         I.take('start');
+        if (!padPlaced) { padPlaced = true; if (FR.padApply) FR.padApply(); }                  // (the touch buttons were hidden on the menus: place them now that they show)
         const jp = I.take('jump'), fp = I.take('fire');
         world.update({ left: I.held.left, right: I.held.right, jump: I.held.jump, crouch: I.held.crouch, jumpPressed: jp, firePressed: fp, fireHeld: !!I.held.fire });
         stage.dataset.fire = (world.player.blaster > 0 || world.sky) ? '1' : '0';       // (Sky High always shoots, so touch screens always get the FIRE button there)
@@ -2693,7 +2694,9 @@
       default: break;
     }
     I.take('pause');
+    if (state !== 'playing') padPlaced = false;
   }
+  let padPlaced = false;
   const IDLE = { left: false, right: false, jump: false, jumpPressed: false };
 
   let padToast = 0, padToastStr = '';
@@ -2977,7 +2980,8 @@
     function apply() {
       if (!sideLayout()) { el.style.removeProperty('--bx'); el.style.removeProperty('--by'); return; }
       el.style.setProperty('--bx', '0px'); el.style.setProperty('--by', '0px');
-      const sr = st.getBoundingClientRect(), r = el.getBoundingClientRect(), c = clamp(sr, r);
+      const sr = st.getBoundingClientRect(), r = el.getBoundingClientRect(); if (!r.width || !sr.width) return;          // (hidden right now: measuring it would throw JUMP off the screen)
+      const c = clamp(sr, r);
       const x = Math.max(c[0], Math.min(c[1], pos.x * vh())), y = Math.max(sr.top - r.top, Math.min(sr.bottom - r.bottom, pos.y * vh()));
       el.style.setProperty('--bx', x + 'px'); el.style.setProperty('--by', y + 'px');
     }
@@ -3000,11 +3004,11 @@
     const pad = document.querySelector('#touch .dpad'); if (!pad) return;
     const I = FR.Input;
     const BTN = { up: document.getElementById('t-up'), left: document.getElementById('t-left'), right: document.getElementById('t-right'), down: document.getElementById('t-down') };
-    const ACT = { up: 'jump', left: 'left', right: 'right', down: 'crouch' };
+    const ACT = { left: 'left', right: 'right', down: 'crouch' };           // (no up arrow in the sideways layout: JUMP is its own big button)
     let on = {};
     function dirs(e) {
-      const r = pad.getBoundingClientRect(), u = r.width / 3, dx = (e.clientX - (r.left + r.width / 2)) / u, dy = (e.clientY - (r.top + r.height / 2)) / u;
-      return { up: dy < -0.5, down: dy > 0.5, left: dx < -0.5, right: dx > 0.5 };
+      const r = pad.getBoundingClientRect(), u = r.width / 3, dx = (e.clientX - (r.left + r.width / 2)) / u, dy = (e.clientY - r.top) / u;       // (two rows: left / right on top, down under them)
+      return { down: dy > 1, left: dx < -0.5, right: dx > 0.5 };
     }
     function setDirs(d) { Object.keys(ACT).forEach((k) => { if (d[k] && !on[k]) { I.press(ACT[k]); BTN[k].classList.add('down'); } else if (!d[k] && on[k]) { I.release(ACT[k]); BTN[k].classList.remove('down'); } on[k] = !!d[k]; }); }
     pad.addEventListener('pointerdown', (e) => {
@@ -3025,8 +3029,11 @@
     FR.Input.bindButton(document.getElementById('t-down'), 'crouch');
     FR.Input.bindButton(document.getElementById('t-right'), 'right');
     FR.Input.bindButton(document.getElementById('t-jump'), 'jump');
-    FR.Input.bindButton(document.getElementById('t-up'), 'jump');                                   // (the d-pad's up arrow = jump / fly up; it only shows with the sideways phone layout)
     FR.Input.bindButton(document.getElementById('t-fire'), 'fire');
+    // the menu pad (sideways phone): same actions as the arrow keys / Enter / Esc
+    { const mb = (id, acts) => { const el = document.getElementById(id); if (!el) return; const down = (e) => { e.preventDefault(); acts.forEach((a) => FR.Input.press(a)); FR.Audio.unlock(); el.classList.add('down'); }, up = (e) => { e.preventDefault(); acts.forEach((a) => FR.Input.release(a)); el.classList.remove('down'); };
+        el.addEventListener('pointerdown', down); ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => el.addEventListener(n, up)); el.addEventListener('contextmenu', (e) => e.preventDefault()); };
+      mb('m-up', ['up']); mb('m-down', ['down']); mb('m-left', ['mleft', 'left']); mb('m-right', ['mright', 'right']); mb('m-ok', ['start']); mb('m-back', ['pause']); }
     setupPad();
     applySize();
     setupMovable(document.getElementById('t-jump'), 'jump', clampRight); setupMovable(document.getElementById('t-fire'), 'fire', clampRight);
@@ -3042,7 +3049,12 @@
       document.addEventListener('pointerdown', (e) => { if (!volPop.hidden && !e.target.closest('#vol-wrap')) toggleVolPop(false); });
       syncVolUI();
     }
-    btnFull.addEventListener('click', (e) => { e.stopPropagation(); toggleFull(); canvas.focus(); });
+    btnFull.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (sideLayout()) { OPT.size = (OPT.size + 1) % SIZES.length; saveOpt(); applySize(); padToast = 110; padToastStr = 'SCREEN SIZE: ' + SIZES[OPT.size][0]; }          // on a sideways phone this button changes the screen size (fullscreen does nothing there)
+      else toggleFull();
+      canvas.focus();
+    });
 
     // tap / click the picture = "start" on every screen except while playing
     const inMenu = () => state === 'settings' || (state === 'paused' && pausedBy !== 'hidden' && pausedBy !== 'blur');

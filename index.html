@@ -89,10 +89,10 @@
     #touch { left: calc(-1 * var(--gut, 41.5vh)); right: calc(-1 * var(--gut, 41.5vh)); top: 0; bottom: 0; padding: 0 2vh; align-items: center; }
     #touch button { width: 12.5vh; height: 12.5vh; font-size: 5vh; }
     /* the d-pad is ONE touch area (slide your thumb between arrows, or hold two for a diagonal). Drag the little cross in its middle to move the whole pad. */
-    #touch .dpad { display: grid; grid-template: repeat(3, 12.5vh) / repeat(3, 12.5vh); gap: 0; pointer-events: auto; touch-action: none; position: relative; transform: translate(var(--bx, 0px), var(--by, 0px)); }
+    #touch .dpad { display: grid; grid-template: repeat(2, 12.5vh) / repeat(3, 12.5vh); gap: 0; pointer-events: auto; touch-action: none; position: relative; transform: translate(var(--bx, 0px), var(--by, 0px)); }
     #touch .dpad button { pointer-events: none; }
     #touch .dpad.moving button { border-color: #ffcd75; }
-    #t-up { display: block; grid-area: 1 / 2; } #t-left { grid-area: 2 / 1; } #t-right { grid-area: 2 / 3; } #t-down { grid-area: 3 / 2; }
+    #t-left { grid-area: 1 / 1; } #t-right { grid-area: 1 / 3; } #t-down { grid-area: 2 / 2; }       /* (no up arrow: the big JUMP button does that) */
     #touch .acts { flex-direction: column; align-items: center; gap: 2.5vh; }
     #touch #t-jump { width: 25vh; height: 25vh; font-size: 5vh; }
     #touch #t-fire { width: 21vh; height: 21vh; font-size: 10vh; display: block; }
@@ -105,7 +105,23 @@
     #touch .dpad > .grip { top: -8.5vh; left: 0; }
     #touch .grip.moving { color: #ffcd75; border-color: #ffcd75; }
   }
+  /* MENU BUTTONS (phone held sideways, every screen except a run): a d-pad in the left bar and OK / BACK in the right bar, so nobody has to hit the tiny menu text */
+  #mtouch { display: none; }
+  @media (pointer: coarse) and (orientation: landscape) {
+    #stage:not([data-state="playing"]):not([data-state="loading"]):not([data-state="name"]) #mtouch {
+      display: flex; position: absolute; z-index: 3; left: calc(-1 * var(--gut, 41.5vh)); right: calc(-1 * var(--gut, 41.5vh)); top: 0; bottom: 0; padding: 0 2vh; justify-content: space-between; align-items: center; pointer-events: none;
+    }
+    #mtouch button { pointer-events: auto; touch-action: none; color: #f4f4f4; cursor: pointer; background: rgba(26,28,44,.55); border: .5vh solid rgba(244,244,244,.55); font-family: inherit; font-weight: bold; }
+    #mtouch button.down { background: rgba(115,239,247,.45); }
+    #mtouch .mdpad { display: grid; grid-template: repeat(3, 12.5vh) / repeat(3, 12.5vh); }
+    #mtouch .mdpad button { width: 12.5vh; height: 12.5vh; border-radius: 50%; font-size: 5vh; }
+    #m-up { grid-area: 1 / 2; } #m-left { grid-area: 2 / 1; } #m-right { grid-area: 2 / 3; } #m-down { grid-area: 3 / 2; }
+    #mtouch .macts { display: flex; flex-direction: column; align-items: center; gap: 4vh; }
+    #m-ok { width: 24vh; height: 24vh; border-radius: 50%; font-size: 6vh; background: rgba(56,183,100,.5) !important; }
+    #m-back { width: 17vh; height: 17vh; border-radius: 50%; font-size: 3.6vh; background: rgba(177,62,83,.5) !important; }
+  }
   @media (pointer: coarse) and (orientation: portrait) {
+    #btn-full { display: none; }             /* (the corner button is the SCREEN SIZE button on a sideways phone; upright there is nothing to resize) */
     /* (a phone held upright is too narrow for side bars: the buttons float over the game, with the menu / sound / fullscreen buttons in the gap between them) */
     #touch button { width: 12.5cqw; height: 12.5cqw; font-size: 5cqw; }
     #t-jump { width: 16cqw; height: 16cqw; font-size: 3.4cqw; }
@@ -128,7 +144,7 @@
         <input id="vol-range" type="range" min="0" max="100" step="1" value="100" aria-label="Master volume">
       </div>
     </div>
-    <button id="btn-full" type="button" title="Fullscreen (F)" aria-label="Fullscreen">&#x26F6;</button>
+    <button id="btn-full" type="button" title="Fullscreen (F) / screen size on a phone" aria-label="Fullscreen or screen size">&#x26F6;</button>
   </div>
 
   <form id="nameform" hidden autocomplete="off">
@@ -148,6 +164,11 @@
   <div id="touch" aria-hidden="true">
     <div class="dpad"><button id="t-up" type="button">&#9650;</button><button id="t-left" type="button">&#9664;</button><button id="t-down" type="button">&#9660;</button><i id="t-grip" class="grip">&#10021;</i><button id="t-right" type="button">&#9654;</button></div>
     <div class="acts"><button id="t-fire" type="button"><span class="lbl">&#x1F4A9;</span><i class="grip">&#10021;</i></button><button id="t-jump" type="button"><span class="lbl">JUMP</span><i class="grip">&#10021;</i></button></div>
+  </div>
+
+  <div id="mtouch" aria-hidden="true">
+    <div class="mdpad"><button id="m-up" type="button">&#9650;</button><button id="m-left" type="button">&#9664;</button><button id="m-right" type="button">&#9654;</button><button id="m-down" type="button">&#9660;</button></div>
+    <div class="macts"><button id="m-ok" type="button">OK</button><button id="m-back" type="button">BACK</button></div>
   </div>
 
   <noscript>This game needs JavaScript.</noscript>
