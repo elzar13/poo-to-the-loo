@@ -69,7 +69,7 @@ The order is the order of the `<script src="js/level....js">` lines in `index.ht
 |---|---|---|
 | 1 | `level1.js` | Jungle temple |
 | 2 | `level2.js` | Downtown (city) |
-| 3 | `level3.js` | CHICKEN COBRA |
+| 3 | `level3.js` | COBRA CHICKEN |
 | 4 | `leveltrain.js` | On the rails (train) |
 | 5 | `levelsewer.js` | The sewers |
 | 6 | `levelratboss.js` | RAT KING (double boss) |

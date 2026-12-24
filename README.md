@@ -287,7 +287,7 @@ How the second fight works (`updateEye()`):
 - **Lives carry over** between levels (finish with 2, start the next with 2; the cap is `lifeCap` in `js/config.js`). Starting from the level picker gives the normal 3.
 - **Bathtub:** when one of the two small tubs is destroyed the other goes ENRAGED (red pulse): it roams the whole arena, moves about 1.7x as fast, cycles quicker and fires one more drop per fan.
 - **Cow God:** the chasing DISC and WAVE can be shot out of the air (`fxHp: 4` poops in `js/cowgod.js`, no reward: being safe is the reward).
-- **Collection voices:** every creature with a `sound:` in `CONFIG.collection` speaks when clicked (the Rat King plays a 7-second version; the full `sfx_ratkingfull` loops through the whole second fight, THE EYE).
+- **Collection voices:** every creature with a `sound:` in `CONFIG.collection` speaks when clicked (the Rat King plays a 7-second version).
 - **Phone, sideways:** the menus get a d-pad (left bar) and OK / BACK buttons (right bar); the d-pad has no up arrow (JUMP is its own button); the corner fullscreen button cycles SCREEN SIZE (NORMAL / BIG / MAX).
 - **Volume slider:** the speaker button in the corner mutes/unmutes AND opens a small master-volume slider (M also mutes; the pause menu keeps the full mixer).
 - **Shoot hint:** the first golden poop on level 1 shows "PRESS SHIFT TO SHOOT" (uses whatever key the player has set). Other levels don't.

@@ -52,12 +52,12 @@
       { id: 'bathfella', sound: 'theog', sprite: 'bathfella', art: 'bathfella_big', name: 'THE OG', quote: 'JUST A LITTLE BIT OF FASCISM.', where: 'HIDING IN BATHROOM INVADERS', hint: 'SOMETIMES HIDES IN THE BATHROOM FIGHT...' },
       { id: 'seaserpent', sound: 'rainbowserpent', sprite: 'seaserpent', art: 'seaserpent_big', name: 'RAINBOW SERPENT', quote: 'MEET HIM IN THE BATHROOM AT THE PINK PONY CLUB.', where: 'LURKING IN TRASH MAHAL', hint: 'SOMETHING LURKS IN THE WATER... JUMP IN?' },
       { id: 'viperfella', sound: 'moneyholder', sprite: 'viperfella', art: 'viperfella_big', name: 'STRONG MONEY HOLDER', quote: 'MONEY MONEY MONEY.', where: 'HIDING IN THE VIPER FIGHT', hint: 'SOMETIMES HIDES IN THE VIPER FIGHT...' },
-      { id: 'ballfella', sound: 'ballfella', sprite: 'ballfella', art: 'ballfella_big', name: 'BALL FELLA', quote: 'MAY SPONTANEOUSLY EXPLODE.', where: 'HIDING IN THE CHICKEN COBRA FIGHT', hint: 'SOMETIMES HIDES IN THE CHICKEN COBRA FIGHT...' },
+      { id: 'ballfella', sound: 'ballfella', sprite: 'ballfella', art: 'ballfella_big', name: 'BALL FELLA', quote: 'MAY SPONTANEOUSLY EXPLODE.', where: 'HIDING IN THE COBRA CHICKEN FIGHT', hint: 'SOMETIMES HIDES IN THE COBRA CHICKEN FIGHT...' },
       { id: 'cowfella', sound: 'slavicfella', sprite: 'cowfella', art: 'cowfella_big', name: 'SLAVIC FELLA', quote: 'PASTIMES INCLUDE SQUATTING AND VODKA.', where: 'HIDING IN THE COW GOD FIGHT', hint: 'SOMETIMES HIDES IN THE COW GOD FIGHT...' },
       { id: 'visa', sound: 'visashort', stat: 'visas', need: 20, art: 'visa_big', name: 'CANADIAN VISA', quote: 'MIGHT BE THE EASIEST THING TO EVER ACQUIRE.', where: 'PICKED UP 20 TIMES', hint: 'PICK UP 20 VISAS (ONE PER LEVEL COUNTS)' },
       { id: 'carpet', sound: 'power', stat: 'carpets', need: 20, art: 'carpet_big', name: 'MAGIC CARPET', quote: 'DON\'T NEED A LICENSE TO DRIVE THIS BAD BOY.', where: 'RIDDEN 20 TIMES', hint: 'RIDE THE MAGIC CARPET 20 TIMES (ONE PER LEVEL COUNTS)' },
       { id: 'goldpoop', sound: 'power', stat: 'goldpoops', need: 20, art: 'goldpoop_big', name: 'THE GOLDEN POOP', quote: 'THE ULTIMATE WEAPON.', where: 'PICKED UP 20 TIMES', hint: 'PICK UP 20 GOLDEN POOPS (ONE PER LEVEL COUNTS)' },
-      { id: 'boss_goose', sound: 'honk', boss: 'goose', kills: 10, art: 'colgoose', name: 'THE CHICKEN COBRA', quote: 'SOME SAY IT\'S A CHICKEN. SOME SAY IT\'S A COBRA.', where: 'BOSS OF LEVEL 3', hint: 'BEAT THE CHICKEN COBRA 10 TIMES' },
+      { id: 'boss_goose', sound: 'honk', boss: 'goose', kills: 10, art: 'colgoose', name: 'THE COBRA CHICKEN', quote: 'SOME SAY IT\'S A CHICKEN. SOME SAY IT\'S A COBRA.', where: 'BOSS OF LEVEL 3', hint: 'BEAT THE COBRA CHICKEN 10 TIMES' },
       { id: 'boss_ratking', sound: 'ratking', boss: 'ratking', kills: 10, art: 'ratking_big', name: 'THE RAT KING', quote: 'WAS PROMISED 3000 YEARS AGO.', where: 'BOSS OF LEVEL 6', hint: 'BEAT THE RAT KING 10 TIMES' },
       { id: 'boss_tub', sound: 'bathtub', boss: 'tub', kills: 10, art: 'coltub', name: 'THE BATHTUB', quote: 'THE MOST HATED OF ADVERSARIES.', where: 'BOSS OF LEVEL 7', hint: 'BEAT THE BATHROOM BOSS 10 TIMES' },
       { id: 'boss_bear', sound: 'whompabear', boss: 'bear', kills: 10, art: 'colbear', name: 'WHOMPA BEAR', quote: 'HE WILL CHASE YOU. HE WILL FIND YOU. BEWARE.', where: 'BOSS OF LEVEL 8', hint: 'SURVIVE THE BEAR CHASE 10 TIMES' },
@@ -83,9 +83,10 @@
     music: true,
     musicVolume: 0.7,        // 0..1  (0.55 suits the built-in tune; 0.7 matches the custom 8-bit track)
     sfxVolume: 0.8,          // 0..1
-  flagPool: ['canada', 'usa', 'australia', 'texas', 'england', 'israel', 'india', 'china', 'japan', 'poland'],   // the goal-pole flag is picked at random from this list every time a level starts
+  levelFlags: { 0: 'india', 1: 'canada', 3: 'india', 4: 'israel', 7: 'canada', 9: 'india' },   // goal-pole flag per level, by 0-based level index: 0 Jungle Temple, 1 Downtown, 3 On the Rails, 4 Sewers, 7 Bear Chase, 9 Trash Mahal. Any level not listed picks from flagPool
+  flagPool: ['canada', 'usa', 'australia', 'texas', 'england', 'israel', 'india', 'china', 'japan', 'poland'],   // fallback: a level with no entry in levelFlags picks a random flag from heres
   goldenBonus: 5000,                // bonus points on the clear screen for collecting EVERY poop in a level (golden poop)
-  sfxGain: { ratdie: 1.0, visa: 1.0, viperhiss: 0.55, ratkingfull: 0.35, slavicfella: 0.4 },   // trim single sounds: 1 = normal, 1.5 = 50% louder, 0.8 = 20% quieter. Name = the sfx_... key in assets/manifest.js without 'sfx_'
+  sfxGain: { ratdie: 1.0, visa: 1.0, viperhiss: 0.55, slavicfella: 0.4 },   // trim single sounds: 1 = normal, 1.5 = 50% louder, 0.8 = 20% quieter. Name = the sfx_... key in assets/manifest.js without 'sfx_'
     layerGain: { viper: 0.6 },  // a level's quiet second track (music_<name>_layer in assets/manifest.js) next to its music: 1 = as loud as the music, 0.3 = default, 0.6 = the snake charmer under the viper boss
     startMuted: false,
 

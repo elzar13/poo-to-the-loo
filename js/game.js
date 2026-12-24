@@ -1735,7 +1735,7 @@
       });
       return;
     }
-    const nm = (inv ? b.barName : (b === w.eye ? b.name : w.bossCfg.name)) || 'CHICKEN COBRA', rat = nm.length > 6, off = nm.length > 9 ? 54 : rat ? 44 : 12;         // (the longer name needs more room)
+    const nm = (inv ? b.barName : (b === w.eye ? b.name : w.bossCfg.name)) || 'COBRA CHICKEN', rat = nm.length > 6, off = nm.length > 9 ? 54 : rat ? 44 : 12;         // (the longer name needs more room)
     const bw = 200, x = (VW - bw) / 2, y = 29, frac = Math.max(0, inv ? b.barFrac : b.hp / b.maxHp);
     ctx.fillStyle = 'rgba(26,28,44,0.75)'; ctx.fillRect(x - 36, y - 3, bw + 40, 14);
     text(nm, x - 32, y, { color: COL.orange });
@@ -2162,7 +2162,7 @@
     const lvl = FR.LEVELS[levelIndex];
     setView((lvl.view && lvl.view.w) || 384, (lvl.view && lvl.view.h) || 224);
     LA = (lvl.theme && A.themes && A.themes[lvl.theme]) || null;
-    flagNow = pickFlag();
+    flagNow = (CFG.levelFlags && CFG.levelFlags[levelIndex]) || pickFlag();     // each flag level has its own flag (CONFIG.levelFlags); anything not listed falls back to a random one
     world = new FR.World(lvl, { hard: hardRun && !practice, lives: runLives, baseLives: CFG.lives, timeLimit: lvl.timeLimit || CFG.timeLimit, startScore: runScore, shieldFrames: Math.round((CFG.shieldSeconds || 5) * 60), blasterFrames: Math.round((CFG.blasterSeconds || 12) * 60), secretRoll: Math.floor(Math.random() * 1000), extraLifeEvery: CFG.extraLifeEvery, lifeCap: CFG.lifeCap, scoreLifeStep: CFG.extraLifeScore || 0, secrets: (lvl.secrets || []).filter((s) => { const ce = collList().find((c) => c.id === s.id) || {}, f = /[?&]secret=(1|all|([a-z]+))/.exec(g.location.search); return !!f && (f[1] === '1' || f[1] === 'all' || f[2] === s.id) || Math.random() < (ce.chance != null ? ce.chance : (CFG.secretChance == null ? 0.1 : CFG.secretChance)); }).map((s) => s.id) });
     // GLOBAL secrets (collection entries with  global: true  - the Lucky Fella): any normal level (no boss levels) can get one, floating over a random stretch of ground
     collList().filter((c) => c.global).forEach((ce) => {
@@ -2551,7 +2551,7 @@
         case 'bossFeathers': Au.sfx('bounce'); break;
         case 'eggSplat': Au.sfx('crumble'); addParts(e.x, e.y, 6, '#a8c040', 1.4, 0.5); break;
         case 'bossDying': Au.sfx('gameover'); addParts(e.x, e.y + 10, 24, '#e8dcc0', 2.6, 0.9); break;
-        case 'bossDown': Au.sfx('win'); addParts(e.x, e.y + 8, 30, '#ffd23f', 3, 1); popup(e.x, e.y - 20, (e.name || 'CHICKEN COBRA') + ' DOWN!  +' + (e.bonus || 3000), COL.yellow); break;
+        case 'bossDown': Au.sfx('win'); addParts(e.x, e.y + 8, 30, '#ffd23f', 3, 1); popup(e.x, e.y - 20, (e.name || 'COBRA CHICKEN') + ' DOWN!  +' + (e.bonus || 3000), COL.yellow); break;
         case 'extraLife': Au.sfx('power'); addParts(e.x, e.y, 14, '#ff6b81', 2, 0.8); popup(e.x, e.y - 14, '1UP!', COL.red); break;
         case 'blaster': pickCount('goldpoops'); Au.sfx('power'); addParts(e.x, e.y, 18, '#ffd23f', 2.2, 0.6); addParts(e.x, e.y, 8, '#ffffff', 1.4); if (!world.chase && levelIndex === 0) { popup(e.x, e.y - 12, 'POOP BLASTER!', COL.yellow); popup(e.x, e.y + 2, 'POOP BLASTER ACQUIRED', COL.white); popup(e.x, e.y + 14, (window.matchMedia && matchMedia('(pointer:coarse)').matches) ? 'TAP FIRE TO SHOOT' : 'PRESS ' + FR.Input.keyName(FR.Input.bindings().fire[0]).replace('L-', '') + ' TO SHOOT', COL.white); }
           if (levelIndex === 0 && !hintShown) { hintShown = true; const k = FR.Input.bindings().fire; hint = { t: 300, str: (window.matchMedia && matchMedia('(pointer:coarse)').matches) ? 'TAP FIRE TO SHOOT' : 'PRESS ' + FR.Input.keyName(k[0]).replace('L-', '') + ' TO SHOOT' }; }   // the one-time tutorial tip (level 1 only)
@@ -2709,8 +2709,6 @@
     }
     I.take('pause');
     if (state !== 'playing') padPlaced = false;
-    { const E = world && world.eye, want = state === 'playing' && !!E && world.status === 'playing' && !world.fake && E.state !== 'sleep' && E.state !== 'dying' && E.state !== 'dead';     // the Rat King's theme loops for the whole second fight
-      if (want && !FR.Audio.isLooping()) FR.Audio.loopSfx('ratkingfull'); else if (!want && FR.Audio.isLooping()) FR.Audio.stopLoop(); }
   }
   let padPlaced = false;
   const IDLE = { left: false, right: false, jump: false, jumpPressed: false };
