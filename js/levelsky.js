@@ -12,7 +12,7 @@
   const FR = (g.FR = g.FR || {});
 
   const BOSS_CAM = 3400, VW = 384;
-  const B = new FR.Builder('LEVEL 9', 245, 14, { theme: 'flight', sub: 'SKY HIGH', music: 'sky', bossId: 'boss_bigrig', timeLimit: 200 });
+  const B = new FR.Builder('LEVEL 9', 245, 14, { theme: 'flight', sub: 'SKY HIGH', music: 'sky', bossId: 'boss_bigrig', timeLimit: 320 });
   B.sky({ holdGap: 18, tapGap: 5, speed: 0.8, lifeEvery: 60, bossCam: BOSS_CAM, bossHp: 70 });
   B.start(2);
   B.rareFoe('golddragon');                         // about 1 run in 100 one of the dragon gunners is GOLD: shoot him down to unlock the gold dragon

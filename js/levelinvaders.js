@@ -16,7 +16,7 @@
   'use strict';
   const FR = (g.FR = g.FR || {});
 
-  const B = new FR.Builder('LEVEL 7', 60, 18, { theme: 'bath', sub: 'BATHROOM INVADERS', music: 'bathroom', bossId: 'boss_tub', timeLimit: 260, view: { w: 480, h: 288 } });      // view = zoomed out (the normal view is 384x224)
+  const B = new FR.Builder('LEVEL 7', 60, 18, { theme: 'bath', sub: 'BATHROOM INVADERS', music: 'bathroom', bossId: 'boss_tub', timeLimit: 380, view: { w: 480, h: 288 } });      // view = zoomed out (the normal view is 384x224)
   const G = B.G;
 
   B.ground(0, 59).start(2);       // (all the way to the last column, so no gap shows when the camera slides)

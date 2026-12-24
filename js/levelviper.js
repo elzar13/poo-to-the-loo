@@ -18,7 +18,7 @@
   const FR = (g.FR = g.FR || {});
 
   // the view is zoomed OUT (480x288) like the tire level; the floor is the ground row (y = 256)
-  const B = new FR.Builder('LEVEL 12', 30, 18, { theme: 'viper', sub: 'VIPER BOSS', bossId: 'boss_viper', music: 'viper', timeLimit: 300, view: { w: 480, h: 288 } });
+  const B = new FR.Builder('LEVEL 12', 30, 18, { theme: 'viper', sub: 'VIPER BOSS', bossId: 'boss_viper', music: 'viper', timeLimit: 420, view: { w: 480, h: 288 } });
   const G = B.G;
 
   B.ground(0, 29).start(3);

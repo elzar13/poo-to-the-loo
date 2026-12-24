@@ -11,7 +11,7 @@
   'use strict';
   const FR = (g.FR = g.FR || {});
 
-  const B = new FR.Builder('LEVEL 13', 30, 18, { theme: 'cowgod', sub: 'THE COW GOD', bossId: 'boss_cowgod', music: 'cowgod', timeLimit: 420, view: { w: 480, h: 288 } });
+  const B = new FR.Builder('LEVEL 13', 30, 18, { theme: 'cowgod', sub: 'THE COW GOD', bossId: 'boss_cowgod', music: 'cowgod', timeLimit: 540, view: { w: 480, h: 288 } });
   const G = B.G;
 
   B.ground(0, 29).start(3);

@@ -8,7 +8,7 @@
   'use strict';
   const FR = (g.FR = g.FR || {});
 
-  const B = new FR.Builder('LEVEL 3', 48, 14, { theme: 'boss', sub: 'COBRA CHICKEN', bossId: 'boss_goose', music: 'boss', timeLimit: 150 });
+  const B = new FR.Builder('LEVEL 3', 48, 14, { theme: 'boss', sub: 'COBRA CHICKEN', bossId: 'boss_goose', music: 'boss', timeLimit: 270 });
   const G = B.G;
 
   B.ground(0, 47).start(2);       // (all the way to the last column: the camera slides right when the boss falls, and a gap there looked wrong)
