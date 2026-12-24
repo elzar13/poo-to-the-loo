@@ -1397,7 +1397,7 @@
       // golden poop: throw poops while the power lasts (max 3 in the air)
       if (p.fireCd > 0) p.fireCd--;
       if (p.blaster > 0) {
-        if (inp.firePressed && p.fireCd === 0 && this.shots.length < 3 && !p.pole) {
+        if ((inp.firePressed || inp.fireHeld) && p.fireCd === 0 && this.shots.length < 3 && !p.pole) {     // (holding fire keeps throwing)
           p.fireCd = 14;
           this.shots.push({ x: p.x + (p.facing > 0 ? p.w : -6), y: p.y + (p.crouch ? 1 : 4), w: 6, h: 6, vx: p.facing * 3.1 + p.vx * 0.35, vy: -1.4, bounces: 0, life: 150 });
           this.emit('shoot', { x: p.x + 5, y: p.y + 6 });

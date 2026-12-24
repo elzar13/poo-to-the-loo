@@ -84,6 +84,14 @@
     V.phase = this.cowPhase();
   };
 
+  // testing: jump straight to the head stage (all six arms broken, he has already sunk). index.html?level=13&cowhead=1
+  P.cowToHead = function () {
+    const V = this.cow; if (!V) return;
+    V.arms.forEach((a) => { a.hp = 0; a.broken = true; a.cast = 0; a.off = 0; });
+    V.acts = []; V.fx = []; V.sl = []; V.later = [];
+    V.sunk = true; V.dy = V.cfg.headDrop; V.st = 'head'; V.t = 0; this.cowHeadPlan();
+  };
+
   // dying: the arms you broke stay broken (restartOnDeath: true brings them all back)
   P.cowReset = function () {
     const V = this.cow; if (V.st === 'dying' || V.st === 'dead') return;

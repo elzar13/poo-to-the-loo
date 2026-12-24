@@ -64,6 +64,17 @@
   #nf-skip { background: #566c86; color: #f4f4f4; box-shadow: 0 .5cqw 0 #333c57; }
   #nameform button:disabled { opacity: .5; cursor: default; }
   #nf-msg { height: 3cqw; margin-top: 1.4cqw; font-size: 2.3cqw; color: #ef7d57; }
+  /* the on-screen keyboard (shown when a game controller is connected) */
+  #nf-kb, #nf-hint { display: none; }
+  #nameform.pad #nf-kb { display: block; margin-top: 1.2cqw; }
+  #nameform.pad #nf-hint { display: block; margin-top: .8cqw; font-size: 1.8cqw; color: #94b0c2; }
+  #nameform.pad h2, #nameform.pad label, #nameform.pad .row { display: none; }
+  #nameform.pad #nf-score { margin-bottom: 1cqw; }
+  #nameform.pad .box { padding: 2cqw 3cqw 1.6cqw; }
+  #nf-kb .kbrow { display: flex; gap: .5cqw; justify-content: center; margin-top: .5cqw; }
+  #nf-kb .kbkey { flex: 0 0 4.4cqw; height: 3.6cqw; padding: 0; font: bold 2.4cqw "Courier New", monospace; color: #f4f4f4; background: #29366f; border: .25cqw solid #3b5dc9; cursor: pointer; box-shadow: none; }
+  #nf-kb .kbkey.wide { flex: 0 0 11cqw; font-size: 2.1cqw; }
+  #nf-kb .kbkey.sel { background: #ffcd75; color: #1a1c2c; border-color: #fff6c8; }
 
   /* on-screen buttons: only on touch screens */
   #touch { display: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 0 3cqw 3cqw; justify-content: space-between; align-items: flex-end; pointer-events: none; }
@@ -153,6 +164,8 @@
       <div id="nf-score"></div>
       <label for="nf-name">ENTER YOUR NAME FOR THE SCOREBOARD</label>
       <input id="nf-name" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YOUR NAME">
+      <div id="nf-kb" aria-hidden="true"></div>
+      <div id="nf-hint">D-PAD MOVE  -  A TYPE  -  B DELETE</div>
       <div class="row">
         <button id="nf-submit" type="submit">SAVE SCORE</button>
         <button id="nf-skip" type="button">SKIP</button>

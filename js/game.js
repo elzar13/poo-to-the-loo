@@ -67,7 +67,9 @@
   // ------------------------------------------------------------------ helpers
   const pad = (n, w) => String(Math.max(0, Math.floor(n))).padStart(w, '0');
   const fmt = (n) => String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  function text(str, x, y, o) { A ? A.text(ctx, str, x, y, o) : FR.drawText(ctx, str, x, y, o); }
+  // while the last thing the player touched was a controller, the on-screen prompts talk about its buttons instead of the keyboard's
+  const padWords = (str) => (typeof str === 'string' && FR.Input.device() === 'pad') ? str.replace('ESC MENU', 'START MENU').replace(/\bENTER\b/g, 'A').replace(/\bESC\b/g, 'B').replace('CLICK OR ARROWS', 'D-PAD').replace(/\bARROWS\b/g, 'D-PAD') : str;
+  function text(str, x, y, o) { str = padWords(str); A ? A.text(ctx, str, x, y, o) : FR.drawText(ctx, str, x, y, o); }
 
   const SH = (name) => (LA && LA.sheets[name]) || A.sheets[name];     // a themed sheet if the level has one
   function sheetFrame(name, i, dx, dy, flip, dw, dh) {
@@ -2126,6 +2128,7 @@
       nfScore.textContent = 'SCORE: ' + fmt(result.score) + (result.hard ? '  (HARD RUN)' : '');
       nfMsg.textContent = ''; nfSubmit.disabled = false; nfSkip.disabled = false; submitting = false;
       try { nfName.value = g.localStorage.getItem('funkrunner.name') || ''; } catch (e) { nfName.value = ''; }
+      kbR = 0; kbC = 0; kbDraw();
       setTimeout(() => { nfName.focus(); nfName.select(); }, 30);
     } else if (document.activeElement === nfName) nfName.blur();
     if (s === 'title') { boardMode = 'normal'; refreshBoard(); }
@@ -2294,6 +2297,48 @@
     else { goIdx = 0; setState('gameover'); FR.Audio.sfx('gameover'); }
   }
 
+  // ---- the on-screen keyboard for the name screen (shown when a game controller is connected; also clickable): D-pad moves, A types, B deletes
+  const KB_ROWS = ['ABCDEFGHIJ'.split(''), 'KLMNOPQRST'.split(''), 'UVWXYZ0123'.split(''), '456789.!-_'.split(''), ['SPACE', 'DEL', 'SAVE', 'SKIP']];
+  let kbR = 0, kbC = 0, kbEls = [];
+  function buildKeyboard() {
+    const kb = document.getElementById('nf-kb'); if (!kb) return;
+    kb.innerHTML = ''; kbEls = [];
+    KB_ROWS.forEach((row, r) => {
+      const line = document.createElement('div'); line.className = 'kbrow'; kbEls[r] = [];
+      row.forEach((k, c) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = k; b.className = 'kbkey' + (k.length > 1 ? ' wide' : '');
+        b.addEventListener('mousedown', (e) => e.preventDefault());
+        b.addEventListener('click', () => { kbR = r; kbC = c; kbPress(); kbDraw(); });
+        line.appendChild(b); kbEls[r].push(b);
+      });
+      kb.appendChild(line);
+    });
+    kbDraw();
+  }
+  function kbDraw() { kbEls.forEach((row, r) => row.forEach((b, c) => b.classList.toggle('sel', r === kbR && c === kbC))); }
+  function kbMove(dx, dy) {
+    const last = KB_ROWS.length - 1;
+    if (dy) {
+      const wasAction = kbR === last, from = kbR, nr = Math.max(0, Math.min(last, kbR + dy));
+      if (nr !== from) {                                                          // keep the cursor roughly under/over where it was (the bottom row has 4 wide keys)
+        if (nr === last) kbC = Math.min(3, Math.floor(kbC * 4 / KB_ROWS[0].length));
+        else if (wasAction) kbC = Math.min(KB_ROWS[0].length - 1, Math.round((kbC + 0.5) * KB_ROWS[0].length / 4 - 0.5));
+        kbR = nr;
+      }
+    } else {
+      const n = KB_ROWS[kbR].length; kbC = (kbC + dx + n) % n;
+    }
+    FR.Audio.sfx('tick'); kbDraw();
+  }
+  function kbPress(key) {
+    const k = key || KB_ROWS[kbR][kbC];
+    if (k === 'SAVE') { FR.Audio.sfx('select'); submitScore(false); return; }
+    if (k === 'SKIP') { FR.Audio.sfx('select'); submitScore(true); return; }
+    if (k === 'DEL') nfName.value = nfName.value.slice(0, -1);
+    else if (nfName.value.length < (nfName.maxLength > 0 ? nfName.maxLength : 10)) nfName.value += (k === 'SPACE' ? ' ' : k);
+    FR.Audio.sfx('tick'); nfMsg.textContent = '';
+  }
+
   async function submitScore(skip) {
     if (submitting) return;
     if (skip) { result.name = null; refreshBoardThen(); return; }
@@ -2343,7 +2388,11 @@
     return collList().filter((c) => c.stat === k && d[k] >= (c.need || 1) && collAdd(c.id));          // the entries this just unlocked
   }
   const collHint = (c) => (c.stat ? (c.hint || 'KEEP COLLECTING') + '  ' + Math.min(statCount(c.stat), c.need) + '/' + c.need : c.kills ? (c.hint || 'BEAT HIM ' + c.kills + ' TIMES') + '  ' + Math.min(bossCount(c.id), c.kills) + '/' + c.kills : (c.hint || 'KEEP PLAYING TO FIND HIM...'));
-  function collAdd(id) { const d = collLoad(); if (d[id]) return false; d[id] = Date.now(); try { g.localStorage.setItem(COLL_KEY, JSON.stringify(d)); } catch (e) { /* no storage */ } return true; }
+  function collAdd(id) {
+    const d = collLoad(); if (d[id]) return false; d[id] = Date.now(); try { g.localStorage.setItem(COLL_KEY, JSON.stringify(d)); } catch (e) { /* no storage */ }
+    setTimeout(() => { const c = collList().find((x) => x.id === id); if (c && c.sound) { if (c.sound === 'moo') moo(1 + Math.floor(Math.random() * 3)); else FR.Audio.sfx(c.sound); } }, 450);          // a new entry: it makes its own sound (the same one as in the collection)
+    return true;
+  }
   function silhouette(name) {                                                    // the sprite as a dark shape (for entries you have not found)
     if (COLL.sil[name]) return COLL.sil[name];
     const s = SH(name), c = document.createElement('canvas'); c.width = s.fw; c.height = s.fh;
@@ -2396,7 +2445,7 @@
     }
     const by = y0 + h - 20;
     ctx.fillStyle = 'rgba(59,93,201,0.55)'; ctx.fillRect(x0 + 6, by - 3, w - 12, 14);
-    text('> BACK', VW / 2, by, { align: 'center', color: COL.yellow });
+    text('> BACK (ESC)  -  ENTER = HEAR IT', VW / 2, by, { align: 'center', color: COL.yellow });
     MENU.rects.push({ x: x0 + 6, y: by - 3, w: w - 12, h: 14 });
   }
   const themeOf = () => (world && world.level.theme) || '';
@@ -2603,6 +2652,7 @@
     tickN++; stateT++;
     if (OPT.music === 'shuffle' && tickN - shuffleAt > 9000 && (state === 'playing' || state === 'title')) playMus(ctxMusic());      // shuffle: a new song every 2.5 minutes too
     const I = FR.Input;
+    if (I.setPadMode) I.setPadMode(state === 'playing' ? 'play' : (state === 'select' || state === 'paused' || state === 'settings' || state === 'scores') ? 'menu' : 'none');     // what the pad's B button means right now (js/input.js)
     if (I.poll) I.poll();                                  // game controller (js/input.js)
     if (I.take('mute')) toggleMute();
     if (I.take('full')) toggleFull();
@@ -2617,8 +2667,8 @@
 
     switch (state) {
       case 'title':
-        if (discOn) { discT++; if (discT > 20 && (I.take('start') || I.take('pause') || I.take('jump') || I.take('fire') || splashHit)) { discOn = false; FR.Audio.sfx('select'); } splashHit = false; I.clearPressed(); break; }
-        if (titleSplash) { if (splashHit && stateT > 15) { titleSplash = false; FR.Audio.sfx('select'); if (!discSeen) openDisclaimer(); } splashHit = false; I.clearPressed(); break; }
+        if (discOn) { discT++; const ph = I.takePadHit && I.takePadHit(); if (discT > 20 && (ph || I.take('start') || I.take('pause') || I.take('jump') || I.take('fire') || splashHit)) { discOn = false; FR.Audio.sfx('select'); } splashHit = false; I.clearPressed(); break; }
+        if (titleSplash) { if (I.takePadHit && I.takePadHit()) splashHit = true; if (splashHit && stateT > 15) { titleSplash = false; FR.Audio.sfx('select'); if (!discSeen) openDisclaimer(); } splashHit = false; I.clearPressed(); break; }
         if (I.take('pause')) { openMenu(); break; }
         if (I.take('collect')) { MENU.opened = 'direct'; openCollection(); break; }
         if (selectOn() && I.take('levels')) { FR.Audio.sfx('select'); selIdx = 0; selOff = 0; setState('select'); break; }
@@ -2700,9 +2750,16 @@
         break;
       }
 
-      case 'name':
-        I.take('start');                        // Enter belongs to the form here
+      case 'name': {
+        const pad = I.device() === 'pad';
+        nameForm.classList.toggle('pad', pad);                                  // a game controller is plugged in: show the on-screen keyboard
+        const go = I.take('start'), up = I.take('up'), dn = I.take('down'), lf = [I.take('mleft'), I.take('left')].some(Boolean), rt = [I.take('mright'), I.take('right')].some(Boolean), bk = I.take('back');     // (take BOTH: the pad sets both, and one press must move one key)
+        if (pad && !submitting) {
+          if (up) kbMove(0, -1); if (dn) kbMove(0, 1); if (lf) kbMove(-1, 0); if (rt) kbMove(1, 0);
+          if (go) kbPress(); else if (bk) kbPress('DEL');
+        }
         break;
+      }
 
       case 'scores':
         if ([I.take('left'), I.take('right'), I.take('mleft'), I.take('mright')].some(Boolean) && hardUnlocked() && stateT > 10) { boardMode = boardMode === 'hard' ? 'normal' : 'hard'; FR.Audio.sfx('tick'); board = null; refreshBoard(); }
@@ -2770,7 +2827,7 @@
         : [{ id: 'sound', t: 'SOUND' }, { id: 'controls', t: 'CONTROLS' }, { id: 'pad', t: 'CONTROLLER' }, { id: 'collection', t: 'COLLECTION' }, ...sizeItems(), { id: 'shake', t: 'SCREEN SHAKE: ' + (OPT.shake ? 'ON' : 'OFF') }, { id: 'musicsel', t: 'SONG: ' + musicName() }, { id: 'resume', t: 'BACK' }];
       case 'sound': return [{ id: 's0', t: 'MASTER' }, { id: 's1', t: 'MUSIC' }, { id: 's2', t: 'SOUND FX' }, { id: 'back', t: 'BACK' }];
       case 'controls': return CTRL_ROWS.map((r) => ({ id: 'k:' + r[0], t: r[1] })).concat([{ id: 'reset', t: 'RESET TO DEFAULTS' }, { id: 'back', t: 'BACK' }]);
-      case 'pad': return [{ id: 'padtoggle', t: 'CONTROLLER: ' + (FR.Input.padEnabled() ? 'ON' : 'OFF') }, { id: 'back', t: 'BACK' }];
+      case 'pad': return [{ id: 'padlayout', t: 'DEFAULT LAYOUT: ' + (FR.Input.padCustom() ? 'OFF' : 'ON') }, { id: 'pb:jump', t: 'JUMP' }, { id: 'pb:fire', t: 'THROW POOP' }, { id: 'pb:crouch', t: 'CROUCH' }, { id: 'pb:pause', t: 'PAUSE' }, { id: 'padreset', t: 'RESET TO DEFAULT' }, { id: 'back', t: 'BACK' }];
       case 'collection': return [{ id: 'back', t: 'BACK' }];
       case 'music': return [{ id: 'back', t: 'BACK' }].concat(MUSIC_TRACKS().map((q) => ({ id: 'm:' + q[0], t: q[0] === 'auto' ? 'AUTO - EACH LEVEL ITS OWN SONG' : q[0] === 'shuffle' ? 'SHUFFLE - RANDOM SONGS' : q[1] })));
       default: return [{ id: 'no', t: 'NO, KEEP PLAYING' }, MENU.ask === 'restart' ? { id: 'yes', t: 'YES, RESTART THE LEVEL' } : { id: 'yes', t: 'YES, LEAVE THE RUN' }];
@@ -2802,7 +2859,21 @@
     else closeMenu();
   }
   function leaveRun() { pausedBy = null; FR.Audio.resume(); FR.Input.clearPressed(); setState('title'); }
-  function stopListen() { MENU.listen = false; FR.Input.stopCapture(); FR.Input.clearPressed(); }
+  function stopListen() { MENU.listen = false; FR.Input.stopCapture(); FR.Input.stopPadCapture(); FR.Input.clearPressed(); }
+  // controller remap: press the pad button you want for this action (ESC or a click cancels; it also gives up after 8 seconds)
+  const STD_BTN = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'SELECT', 'START', 'L3', 'R3', 'UP', 'DOWN', 'LEFT', 'RIGHT', 'HOME'];
+  const padBtnName = (i) => i == null ? 'NONE' : ((FR.Input.padInfo().mapping === 'standard' || !FR.Input.padInfo().connected) && STD_BTN[i] ? STD_BTN[i] + ' (BTN ' + i + ')' : 'BTN ' + i);
+  function padBtnsText(a) {
+    if (FR.Input.padCustom()) return padBtnName(FR.Input.padButton(a));
+    const d = FR.Input.padDefaults[a].map((i) => STD_BTN[i]);
+    return d.length ? d.join(' / ') + (a === 'fire' ? ' / B' : '') : (a === 'crouch' ? 'STICK DOWN' : 'NONE');
+  }
+  let padListenT = 0;
+  function startPadListen(action) {
+    MENU.listen = 'pad:' + action; MENU.note = ''; padListenT = 480;
+    FR.Input.startCapture((code) => { if (code === 'Escape') stopListen(); });            // (ESC cancels)
+    FR.Input.startPadCapture((i) => { FR.Input.setPadButton(action, i); FR.Audio.sfx('power'); MENU.note = padBtnName(i) + ' = ' + action.toUpperCase() + (action === 'crouch' ? '' : ''); stopListen(); });
+  }
   function startListen(action) {
     MENU.listen = action; MENU.note = '';
     FR.Input.startCapture((code) => {
@@ -2819,7 +2890,9 @@
     else if (it.id === 'sound') { MENU.page = 'sound'; MENU.idx = 0; }
     else if (it.id === 'controls') { MENU.page = 'controls'; MENU.idx = 0; MENU.note = ''; }
     else if (it.id === 'pad') { MENU.page = 'pad'; MENU.idx = 0; MENU.note = ''; }
-    else if (it.id === 'padtoggle') { FR.Input.setPad(!FR.Input.padEnabled()); FR.Audio.sfx('select'); }
+    else if (it.id === 'padlayout') { FR.Input.setPadCustom(!FR.Input.padCustom()); MENU.note = FR.Input.padCustom() ? 'USING YOUR OWN BUTTONS' : 'USING THE DEFAULT LAYOUT'; }
+    else if (it.id === 'padreset') { FR.Input.resetPad(); MENU.note = 'CONTROLLER RESET TO DEFAULT'; }
+    else if (it.id.indexOf('pb:') === 0) startPadListen(it.id.slice(3));
     else if (it.id === 'collection') { MENU.page = 'collection'; MENU.idx = 0; COLL.sel = 0; }
     else if (it.id === 'shake') { OPT.shake = !OPT.shake; saveOpt(); }
     else if (it.id === 'size') { OPT.size = (OPT.size + 1) % SIZES.length; saveOpt(); applySize(); }
@@ -2840,7 +2913,7 @@
   }
   const isSlider = (i) => MENU.page === 'sound' && i < 3;
   function menuKeys(I) {
-    if (MENU.listen) { I.clearPressed(); return; }          // the remap prompt has the keyboard
+    if (MENU.listen) { I.clearPressed(); if (String(MENU.listen).indexOf('pad:') === 0 && --padListenT <= 0) { stopListen(); MENU.note = 'CANCELLED'; } return; }          // the remap prompt has the keyboard / the pad
     const n = menuItems().length;
     if (MENU.page === 'collection') { const n3 = collList().length; if (I.take('up')) { COLL.sel = (COLL.sel - 8 + n3) % n3; FR.Audio.sfx('tick'); } if (I.take('down')) { COLL.sel = COLL.sel + 8 < n3 ? COLL.sel + 8 : COLL.sel % 8; FR.Audio.sfx('tick'); } }
     else {
@@ -2852,7 +2925,7 @@
     else if (MENU.page === 'collection') { const n2 = collList().length; if (n2 > 1) { if (l) { COLL.sel = (COLL.sel + n2 - 1) % n2; FR.Audio.sfx('tick'); } if (r) { COLL.sel = (COLL.sel + 1) % n2; FR.Audio.sfx('tick'); } } }
     else if ((l || r) && (menuItems()[MENU.idx].id === 'shake' || menuItems()[MENU.idx].id === 'size')) menuAct(MENU.idx);
     else if ((l || r) && menuItems()[MENU.idx].id === 'musicsel') { musicStep(r ? 1 : -1); FR.Audio.sfx('tick'); }
-    if (I.take('start')) menuAct(MENU.idx);
+    if (I.take('start')) { if (MENU.page === 'collection') collSound(COLL.sel); else menuAct(MENU.idx); }          // collection: A / ENTER plays the sound of the picked creature (B / ESC = back)
     if (I.take('pause')) menuBack();
     ['left', 'right', 'jump', 'fire', 'crouch'].forEach((a) => I.take(a));
   }
@@ -2908,12 +2981,12 @@
     text('UP/DOWN + ENTER TO PICK  -  ESC = BACK', VW / 2, y0 + h - 12, { align: 'center', color: COL.gray, shadow: false });
   }
   function drawMenu() {
-    const items = menuItems(), rowH = 16, pg = MENU.page;
+    const items = menuItems(), pg = MENU.page, rowH = pg === 'pad' ? 14 : 16;
     if (pg === 'collection') { drawCollectionPage(); return; }
     if (pg === 'music') { drawMusicPage(items); return; }
     const title = pg === 'main' ? (inRun() ? 'PAUSED' : 'OPTIONS') : pg === 'sound' ? 'SOUND' : pg === 'controls' ? 'CONTROLS' : pg === 'pad' ? 'CONTROLLER' : MENU.ask === 'restart' ? 'RESTART LEVEL?' : 'LEAVE THIS RUN?';
     const sub = pg === 'confirm' ? (MENU.ask === 'restart' ? 'YOU START THIS LEVEL OVER' : 'YOUR PROGRESS THIS RUN IS LOST') : '';
-    const h = 34 + items.length * rowH + (sub ? 12 : 0) + 8 + (pg === 'pad' ? 66 : 0), x0 = 52 + OX(), w = 280, y0 = Math.round((VH - h) / 2);
+    const h = 34 + items.length * rowH + (sub ? 12 : 0) + 8 + (pg === 'pad' ? 28 : 0), x0 = 52 + OX(), w = 280, y0 = Math.round((VH - h) / 2);
     panel(x0, y0, w, h);
     text(title, VW / 2, y0 + 8, { align: 'center', color: COL.yellow, scale: 2 });
     let y = y0 + 28;
@@ -2930,6 +3003,11 @@
         ctx.fillStyle = COL.white; ctx.fillRect(bar.x + Math.round(bar.w * v) - 1, bar.y - 2, 3, bar.h + 4);
         text(String(Math.round(v * 100)).padStart(3, ' '), x0 + w - 14, y, { align: 'right', color: col });
         MENU.rects.push({ x: x0 + 6, y: y - 3, w: w - 12, h: rowH - 2, bar });
+      } else if (it.id.indexOf('pb:') === 0) {
+        const a = it.id.slice(3), lis = MENU.listen === 'pad:' + a;
+        text(it.t, x0 + 14, y, { color: col });
+        text(lis ? ((tickN >> 4) & 1 ? 'PRESS A BUTTON...' : '') : padBtnsText(a), x0 + w - 14, y, { align: 'right', color: lis ? COL.orange : (FR.Input.padCustom() ? COL.cyan : col) });
+        MENU.rects.push({ x: x0 + 6, y: y - 3, w: w - 12, h: rowH - 2 });
       } else if (it.id.indexOf('k:') === 0) {
         const a = it.id.slice(2), lis = MENU.listen === a;
         text(it.t, x0 + 14, y, { color: col });
@@ -2942,17 +3020,16 @@
       y += rowH;
     });
     if (pg === 'pad') {                                         // what the browser sees: the pad's name, its layout, and the buttons / stick that are pressed right now
-      const I = FR.Input.padInfo(), on = FR.Input.padEnabled(); y += 2;
+      const I = FR.Input.padInfo(); y += 1;
       if (!I.supported) text('THIS BROWSER HAS NO CONTROLLER SUPPORT', VW / 2, y, { align: 'center', color: COL.red });
-      else if (!I.connected) { text('NO CONTROLLER FOUND', VW / 2, y, { align: 'center', color: COL.orange }); text('PRESS A BUTTON ON YOUR CONTROLLER', VW / 2, y + 12, { align: 'center', color: COL.white }); text('(BROWSERS HIDE IT UNTIL YOU DO)', VW / 2, y + 24, { align: 'center', color: COL.gray }); text('PLUGGED IN? TRY ANOTHER USB PORT', VW / 2, y + 36, { align: 'center', color: COL.gray }); }
+      else if (I.blocked) { text('THE WEBSITE HOSTING THIS GAME BLOCKS CONTROLLERS', VW / 2, y, { align: 'center', color: COL.red }); text('(ITS FRAME NEEDS  allow="gamepad")', VW / 2, y + 11, { align: 'center', color: COL.white }); }
+      else if (!I.connected) { text('NO CONTROLLER FOUND - PRESS A BUTTON ON IT', VW / 2, y, { align: 'center', color: COL.orange }); text('(BROWSERS HIDE IT UNTIL YOU DO)', VW / 2, y + 11, { align: 'center', color: COL.gray }); }
       else {
-        text((on ? 'FOUND: ' : 'OFF: ') + String(I.id).replace(/\(.*$/, '').trim().toUpperCase().slice(0, 30), VW / 2, y, { align: 'center', color: on ? COL.green : COL.gray });
-        text(I.mapping === 'standard' ? 'LAYOUT: STANDARD (ALL BUTTONS WORK)' : 'LAYOUT: NOT STANDARD (SOME BUTTONS MAY DIFFER)', VW / 2, y + 12, { align: 'center', color: I.mapping === 'standard' ? COL.white : COL.orange });
-        text('BUTTONS DOWN: ' + (I.down.length ? I.down.join(' ') : '-'), VW / 2, y + 24, { align: 'center', color: COL.yellow });
-        text('STICK: ' + (I.axes.length ? I.axes.slice(0, 2).map((v) => v.toFixed(1)).join('  ') : '-'), VW / 2, y + 36, { align: 'center', color: COL.cyan });
+        text('FOUND: ' + String(I.id).replace(/\(.*$/, '').trim().toUpperCase().slice(0, 26) + (I.mapping === 'standard' ? '' : '  (NON-STANDARD)'), VW / 2, y, { align: 'center', color: I.mapping === 'standard' ? COL.green : COL.orange });
+        text('DOWN: ' + (I.down.length ? I.down.join(' ') : '-') + '    STICK: ' + (I.axes.length ? I.axes.slice(0, 2).map((v) => v.toFixed(1)).join(' ') : '-'), VW / 2, y + 11, { align: 'center', color: COL.yellow });
       }
     }
-    const hint = MENU.note || (pg === 'sound' ? 'ARROWS OR DRAG TO ADJUST' : pg === 'pad' ? 'A = OK  -  START OR ESC = BACK' : pg === 'controls' ? (MENU.listen ? 'ESC TO CANCEL' : 'ENTER TO CHANGE A KEY') : 'UP/DOWN + ENTER  -  ESC TO GO BACK');
+    const hint = MENU.note || (pg === 'sound' ? 'ARROWS OR DRAG TO ADJUST' : pg === 'pad' ? (MENU.listen ? 'PRESS THE BUTTON - ESC TO CANCEL' : 'A = OK  -  B = BACK') : pg === 'controls' ? (MENU.listen ? 'ESC TO CANCEL' : 'ENTER TO CHANGE A KEY') : 'UP/DOWN + ENTER  -  ESC TO GO BACK');
     text(hint, VW / 2, y0 + h - 12, { align: 'center', color: MENU.note ? COL.orange : COL.gray });
   }
 
@@ -3106,6 +3183,7 @@
     if (btnMenu) btnMenu.addEventListener('click', (e) => { e.stopPropagation(); FR.Audio.unlock(); if (inMenu()) menuBack(); else openMenu(); canvas.focus(); });
 
     nameForm.addEventListener('submit', (e) => { e.preventDefault(); submitScore(false); });
+    buildKeyboard();
     nfSkip.addEventListener('click', () => submitScore(true));
     nfName.addEventListener('keydown', (e) => e.stopPropagation());
 
@@ -3138,6 +3216,7 @@
       try {                                                   // index.html?level=3 jumps straight into a level (practice)
         const q = /[?&]level=(\d+)/.exec(g.location.search);
         if (q && selectOn()) startAt(parseInt(q[1], 10) - 1);
+        if (/[?&]cowhead=1/.test(g.location.search) && world && world.cowToHead) world.cowToHead();       // index.html?level=13&cowhead=1 = start the Cow God fight at THE HEAD (testing)
         const u = /[?&]unlock=(0|1)/.exec(g.location.search); if (u) setHardUnlocked(u[1] === '1');       // index.html?unlock=1 = hard run unlocked (testing)
         const lq = /[?&]levels=(all|none)/.exec(g.location.search); if (lq) { const o = {}; if (lq[1] === 'all') FR.LEVELS.forEach((l, i) => { o[i] = 1; }); g.localStorage.setItem(BEAT_KEY, JSON.stringify(o)); }
         const cq = /[?&]collection=(all|none)/.exec(g.location.search); if (cq) { const o = {}; if (cq[1] === 'all') collList().forEach((c) => { o[c.id] = 1; }); g.localStorage.setItem(COLL_KEY, JSON.stringify(o)); }       // index.html?collection=all = every collectible unlocked, =none = locked again (testing)

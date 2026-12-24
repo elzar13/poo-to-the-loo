@@ -467,3 +467,15 @@ Finish a whole NEW RUN (every level in order, through the credits) and **HARD RU
 ## Sounds added for the viper level
 `assets/sfx/cobrahiss.mp3` (the big hiss when it coils to strike; the goose boss keeps its own `hiss`), `assets/sfx/viperhiss.mp3` (the small soft hiss when it rises from or sinks into the sand; volume trim in `CONFIG.sfxGain`), and `assets/music/viper_layer.mp3` (the snake charmer's tune, played quietly UNDER the viper song). Any level can have a quiet second track like that: add `music_<levelmusic>_layer` to the audio list in `assets/manifest.js`, and set its loudness in `CONFIG.layerGain` (`js/config.js`, 0.6 for the viper; 1 = as loud as the music).
 
+
+## Controller update (December 2026)
+- **Hold to throw:** hold X, RB, RT (or B while playing) and you keep throwing poops while you have the golden poop. The keyboard fire key does the same.
+- **B is BACK / RESUME** in the pause menu, settings and level select. While playing, B still throws.
+- **Name screen:** when a controller is connected an on-screen keyboard appears (D-pad moves, A types, B deletes; SPACE / DEL / SAVE / SKIP are on the bottom row). The keys can also be clicked. The pad only shows up after you press one of its buttons once (a browser rule).
+- **Auto-detect:** there is no ON/OFF switch any more. The game follows the LAST device you touched: press a pad button or move a stick = controller mode (prompts say A / B / START, the name screen shows the on-screen keyboard); press a key or move the mouse = keyboard mode.
+- **Remap:** OPTIONS / PAUSE > CONTROLLER lets you pick your own buttons for JUMP, THROW POOP, CROUCH and PAUSE. DEFAULT LAYOUT ON/OFF switches between the standard layout and your own (your buttons are kept when you switch back). RESET TO DEFAULT clears them. A = OK and B = BACK in the menus never change. Pads with a non-standard layout also work: the D-pad "hat" axis is read, and anything odd can be fixed by remapping.
+- If the game sits inside another site's frame and the pad is never found, the frame needs `allow="gamepad"`; the CONTROLLER page says so when the browser blocks it.
+- **Collection:** A / ENTER plays the sound of the picked creature; B / ESC goes back (the BACK bar still works with the mouse).
+- **New collection entries make their own sound:** the moment a secret sprite is picked up, or a poop / kill / boss requirement is met, the entry's collection sound plays (a moment after the usual pickup jingle).
+- **Testing the Cow God head:** open `index.html?level=13&cowhead=1` (level select must be on, or add `&levels=all` once first). The fight starts at THE HEAD with all six arms already broken. Test-only, remove before a public release along with the other `?` hooks.
+- **Title screen:** any controller button (or stick move) now gets you past "PRESS ANY KEY" and the disclaimer.
