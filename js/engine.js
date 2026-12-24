@@ -258,7 +258,7 @@
       inp = inp || {};
       if (this.status === 'over' || this.status === 'cleared') return;
       this.t++;
-      if (this.scoreLifeStep && this.status === 'playing') {                 // every 10,000 points = +1 life (a score that jumps over the line still pays out once per 10,000)
+      if (this.scoreLifeStep && this.status === 'playing') {                 // every 25,000 points = +1 life (a score that jumps over the line still pays out once per 25,000)
         const m = Math.floor(this.score / this.scoreLifeStep);
         while (this.scoreLifeMark < m) { this.scoreLifeMark++; if (this.lives < this.lifeCap) { this.lives++; this.maxLives = Math.max(this.maxLives, this.lives); this.extraLives++; this.emit('extraLife', { x: this.player.x + 5, y: this.player.y }); } }
       }

@@ -69,7 +69,7 @@
     musicTracks: [['title', 'MAIN THEME'], ['level', 'JUNGLE'], ['city', 'DOWNTOWN'], ['boss', 'SHOWDOWN'], ['rails', 'INDIA EXPRESS'], ['sewer', 'SEWERS'], ['ratboss', 'RAT KING'], ['boss2', 'THE EYE'], ['bathroom', 'PLUNGER PROT.'], ['bear', 'BLIZZARD'], ['sky', 'SOARING CLOUDS'], ['trash', 'RAGA JUNKYARD'], ['tires', 'TIRE DODGE'], ['viper', 'VIPER'], ['cowgod', 'COW GOD']],
     secretChance: 0.1,       // chance (0-1) per run that a level's secret bonus creature appears (sewer level). ?secret=1 in the address forces it
     extraLifeEvery: 20,      // collect this many poops in a level = +1 life (0 = off)
-    extraLifeScore: 10000,   // every this many points = +1 life (0 = off)
+    extraLifeScore: 25000,   // every this many points = +1 life (0 = off)
     lifeCap: 6,              // never more than this many lives at once
     blasterSeconds: 12,      // how long a golden poop lets you throw poops
     visaMusicDuck: 0.15,  // while the visa theme plays the normal music is turned down to this fraction (1 = no change, 0 = silent)
