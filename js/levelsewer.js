@@ -88,6 +88,9 @@
   B.drip(196, 140, 0); B.drip(202, 140, 70); B.drip(210, 140, 35);
   B.raise(203, 207, 1); B.raise(208, 212, 2);
   B.coinArc(204, 5, 8, 2);
+  // swinging rusty weights on chains from the pipes, over two plain stretches of tunnel floor
+  B.swing(114, G, 4, 0.9, 0.04, 0, 'rust');
+  B.swing(195, G, 4, 0.9, 0.04, 2.0, 'rust');
   B.goal(216, 4);
 
   FR.LEVELS = FR.LEVELS || [];

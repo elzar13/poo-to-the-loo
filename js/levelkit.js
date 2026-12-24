@@ -15,7 +15,7 @@
     this.G = rows - 2; // ground (grass) row
     this.tiles = new Uint8Array(cols * rows);
     this.out = {
-      name, cols, rows, coins: [], throwers: [], vents: [], walkers: [], sitters: [], flyers: [], saws: [], drips: [], pucks: [], checkpoints: [], powerups: [],
+      name, cols, rows, coins: [], throwers: [], vents: [], walkers: [], sitters: [], flyers: [], saws: [], swings: [], drips: [], pucks: [], checkpoints: [], powerups: [],
       start: { col: 2 }, goal: null
     };
     Object.assign(this.out, extra || {});   // optional: theme, sub (subtitle), timeLimit
@@ -59,6 +59,14 @@
     // axis 'x' = patrols left/right, 'y' = bobs up/down. centre is the tile + offset in px
     saw(c, axis, range, speed, phase, cyPx) {
       this.out.saws.push({ col: c, axis, range, speed, phase: phase || 0, cy: cyPx == null ? this.G * 16 - 8 : cyPx });
+      return this;
+    },
+    // a swinging trap (a pendulum): hangs from a beam `ropeTiles` tiles above the surface it swings over (surfaceRow = the row of the floor/roof top it hangs above)
+    // and swings through column c. At the bottom of its swing it skims the surface (jump over it); at the ends of the swing it is lifted clear of your head.
+    // amp = how far it swings, in radians (0.8-1.0); speed = radians per frame the swing phase advances (0.04 = one swing every ~2.6 s); phase offsets the timing;
+    // kind = the look: 'log' (a spiked log on a vine), 'ball' (an iron wrecking ball on a chain), 'junk' (a spiked lump of scrap), 'rust' (a rusty sewer ball)
+    swing(c, surfaceRow, ropeTiles, amp, speed, phase, kind) {
+      this.out.swings.push({ col: c, py: (surfaceRow - ropeTiles) * 16, len: ropeTiles * 16 - 10, amp: amp == null ? 0.9 : amp, speed: speed == null ? 0.045 : speed, phase: phase || 0, kind: kind || 'ball' });
       return this;
     },
     // toxic ceiling drip above column c: every `period` frames goo gathers for 50 frames, then falls. phase offsets the timing.

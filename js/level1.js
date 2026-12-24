@@ -72,6 +72,9 @@
   B.spikes(151, 152);   B.coinArc(151, 3, 10, 3);
   B.towers(155, [1, 2, 3, 4, 5, 6]);
   B.coin(161, 4); B.coin(162, 4);
+  // swinging spiked logs on vines, over two plain stretches of jungle floor (jump over them when they swing low)
+  B.swing(107, B.G, 4, 0.9, 0.04, 0, 'log');
+  B.swing(131, B.G, 4, 0.9, 0.04, 1.6, 'log');
   B.goal(163, 3);
 
   const out = B.build();

@@ -93,6 +93,11 @@
   B.coinRow(243, 9, 3);
   B.secret('mahalfella', 88, 8, 30);             // the rare Mahal fella (about 1 run in 10), floating over the long flat stretch
   B.waterSecret('seaserpent', [[38, 40], [73, 75], [113, 127], [173, 175], [212, 214]]);   // the rare serpent (about 1 run in 10) lurks in ONE of these pits (cols from-to); fall in THAT pit to unlock him
+  // swinging lumps of spiked scrap on chains, over the long plain stretches of the Mahal's floor
+  B.swing(45, G, 4, 0.75, 0.04, 0, 'junk');   // before the first vent heap (not above its gas), with the run-up after the pit
+  B.swing(90, G, 4, 0.9, 0.04, 1.0, 'junk');
+  B.swing(152, G, 4, 0.9, 0.04, 2.2, 'junk');
+  B.swing(185, G, 4, 0.9, 0.04, 0.4, 'junk');
   B.goal(248, 6);
 
   FR.LEVELS = FR.LEVELS || [];

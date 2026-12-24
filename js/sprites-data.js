@@ -18,7 +18,8 @@
     k: '#1a1c2c', p: '#5d275d', r: '#b13e53', o: '#ef7d57',
     y: '#ffcd75', g: '#a7f070', G: '#38b764', t: '#257179',
     n: '#29366f', b: '#3b5dc9', l: '#41a6f6', c: '#73eff7',
-    w: '#f4f4f4', s: '#94b0c2', S: '#566c86', d: '#333c57'
+    w: '#f4f4f4', s: '#94b0c2', S: '#566c86', d: '#333c57',
+    e: '#d9a066', W: '#a56a3a', E: '#6b4226'     // wood: light, mid, dark (the jungle spike stakes and trap planks)
   };
 
   const mirror = (rows) => rows.map((r) => r + r.split('').reverse().join(''));
@@ -145,18 +146,18 @@
       'kyyyyyyykyyyyoyk', 'kyyooyyykyyyyyyk', 'kyyyyyyyyyykyyyk', 'kyyyyoyyyykkyyyk',
       'kyyyyyyyyykyyyyk', 'kyyyooyyyyyyyyyk', 'kyyyyyyyyyyyyyok', 'kkkkkkkkkkkkkkkk'
     ],
-    // 4 spikes
+    // 4 spikes (sharpened wooden stakes)
     blank(4).concat([
-      '...kk......kk...', '..kwSk....kwSk..', '..kwSk....kwSk..', '.kwsSSk..kwsSSk.',
-      '.kwsSSk..kwsSSk.', 'kwwsSSSkkwwsSSSk', 'kwwsSSSkkwwsSSSk', 'kwwsSSSkkwwsSSSk',
-      'kwwsSSSkkwwsSSSk', 'kwwsSSSkkwwsSSSk', 'kwwsSSSkkwwsSSSk', 'kkkkkkkkkkkkkkkk'
+      '...kk......kk...', '..keWk....keWk..', '..keWk....keWk..', '.keeWEk..keeWEk.',
+      '.keWWEk..keWWEk.', 'keeWWEEkkeeWWEEk', 'keeWEWEkkeeWEWEk', 'keeWWEEkkeeWWEEk',
+      'keeWWEWkkeeWWEWk', 'keeWEWEkkeeWEWEk', 'keeWWEEkkeeWWEEk', 'kkkkkkkkkkkkkkkk'
     ]),
-    // 5 trap plate (pop-up spikes rise out of the slits)
+    // 5 trap plate (wooden planks; pop-up stakes rise out of the slits)
     [
-      'kkkkkkkkkkkkkkkk', 'kssssssssssssssk', 'ksddsddsddsddssk', 'ksddsddsddsddssk',
-      'kssssssssssssssk', 'kSSSSSSSSSSSSSSk', 'kSwSSSSSSSSSSwSk', 'kSSSSSSSSSSSSSSk',
-      'kSSSSSSSSSSSSSSk', 'kSSSSSSSSSSSSSSk', 'kSSSSSSSSSSSSSSk', 'kSSSSSSSSSSSSSSk',
-      'kSwSSSSSSSSSSwSk', 'kSSSSSSSSSSSSSSk', 'kSSSSSSSSSSSSSSk', 'kkkkkkkkkkkkkkkk'
+      'kkkkkkkkkkkkkkkk', 'keeeeeeeeeeeeeek', 'keEEeEEeEEeEEeek', 'keEEeEEeEEeEEeek',
+      'keeeeeeeeeeeeeek', 'kWWWWWWWWWWWWWWk', 'kWeWWWWWWWWWWeWk', 'kWWWWWWWWWWWWWWk',
+      'kEEEEEEEEEEEEEEk', 'kWWWWWWWWWWWWWWk', 'kWWWWWWWWWWWWWWk', 'kWWWWWWWWWWWWWWk',
+      'kWeWWWWWWWWWWeWk', 'kWWWWWWWWWWWWWWk', 'kEEEEEEEEEEEEEEk', 'kkkkkkkkkkkkkkkk'
     ],
     // 6 one-way floating platform (jump up through it, land on top)
     [
@@ -167,22 +168,30 @@
 
   // ------------------------------------------------------------------ OBJECTS
   const POLE = '......ksSk......';
-  const sawFrame = (rot) => {
+  const sawFrame = (rot) => {                  // the "saw" is a spiked log: a round wooden log, end-on, with sharpened stakes all round it (it spins)
+    const N = 7, BODY = 4.6;
+    const inside = (x, y) => {
+      if (x < 0 || y < 0 || x > 15 || y > 15) return false;
+      const dx = x + 0.5 - 8, dy = y + 0.5 - 8, r = Math.hypot(dx, dy);
+      if (r <= BODY) return true;
+      const th = Math.atan2(dy, dx);
+      for (let i = 0; i < N; i++) {                                           // the stakes: a thin wedge pointing out from the log
+        const a = rot + (i * Math.PI * 2) / N, along = dx * Math.cos(a) + dy * Math.sin(a), perp = Math.abs(-dx * Math.sin(a) + dy * Math.cos(a));
+        if (along > 0 && along < 7.9 && perp <= 1.7 - 0.2 * (along - 4)) return true;
+      }
+      return false;
+    };
     const rows = [];
     for (let y = 0; y < 16; y++) {
       let row = '';
       for (let x = 0; x < 16; x++) {
-        const dx = x + 0.5 - 8, dy = y + 0.5 - 8;
-        const r = Math.hypot(dx, dy);
-        const th = Math.atan2(dy, dx);
-        const R = 5.4 + (Math.cos(8 * (th - rot)) > 0.35 ? 2.2 : 0);
-        if (r > R) row += '.';
-        else if (r > R - 1) row += 'k';
-        else if (r < 1) row += 'k';
-        else if (r < 2.6) row += 'S';
-        else if (dx + dy < -2.5) row += 'w';
-        else if (dx + dy > 3) row += 'S';
-        else row += 's';
+        if (!inside(x, y)) { row += '.'; continue; }
+        const dx = x + 0.5 - 8, dy = y + 0.5 - 8, r = Math.hypot(dx, dy), edge = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1);
+        if (r > BODY + 0.5) row += edge ? 'E' : (dx + dy < 0 ? 'e' : 'W');       // the stakes: dark wood edge, light wood inside
+        else if (edge) row += 'k';                                              // outline round the log
+        else if (r < 1.3 || (r > 2.3 && r < 3.1)) row += 'E';                   // heart + a growth ring
+        else if (dx + dy < -2) row += 'e';
+        else row += 'W';
       }
       rows.push(row);
     }
@@ -222,7 +231,7 @@
     flagTop(false),                     // 3 flag pole top, wave A
     flagTop(true),                      // 4 flag pole top, wave B
     sawFrame(0),                        // 5 saw blade A
-    sawFrame(Math.PI / 8),              // 6 saw blade B
+    sawFrame(Math.PI / 7),              // 6 saw blade B
     heart                               // 7 heart (lives icon)
   ];
 

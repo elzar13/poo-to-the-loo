@@ -83,8 +83,7 @@
     music: true,
     musicVolume: 0.7,        // 0..1  (0.55 suits the built-in tune; 0.7 matches the custom 8-bit track)
     sfxVolume: 0.8,          // 0..1
-  levelFlags: { 0: 'india', 1: 'canada', 3: 'india', 4: 'israel', 7: 'canada', 9: 'india' },   // goal-pole flag per level, by 0-based level index: 0 Jungle Temple, 1 Downtown, 3 On the Rails, 4 Sewers, 7 Bear Chase, 9 Trash Mahal. Any level not listed picks from flagPool
-  flagPool: ['canada', 'usa', 'australia', 'texas', 'england', 'israel', 'india', 'china', 'japan', 'poland'],   // fallback: a level with no entry in levelFlags picks a random flag from heres
+  levelFlags: { 0: 'india', 1: 'canada', 3: 'india', 4: 'israel', 7: 'canada', 9: 'india' },   // goal-pole flag per level, by 0-based level index: 0 Jungle Temple, 1 Downtown, 3 On the Rails, 4 Sewers, 7 Bear Chase, 9 Trash Mahal. Any level not listed flies the Canadian one (the flags: canada, india, israel - drawn in js/game.js)
   goldenBonus: 5000,                // bonus points on the clear screen for collecting EVERY poop in a level (golden poop)
   sfxGain: { ratdie: 1.0, visa: 1.0, viperhiss: 0.55, slavicfella: 0.4 },   // trim single sounds: 1 = normal, 1.5 = 50% louder, 0.8 = 20% quieter. Name = the sfx_... key in assets/manifest.js without 'sfx_'
     layerGain: { viper: 0.6 },  // a level's quiet second track (music_<name>_layer in assets/manifest.js) next to its music: 1 = as loud as the music, 0.3 = default, 0.6 = the snake charmer under the viper boss

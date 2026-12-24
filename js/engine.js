@@ -124,6 +124,8 @@
         x: s.col * T + 8, y: s.cy, r: 6
       }));
 
+      this.swings = (level.swings || []).map((s) => ({ px: s.col * T + 8, py: s.py, len: s.len, amp: s.amp, speed: s.speed, phase: s.phase, kind: s.kind, th: 0, x: s.col * T + 8, y: s.py + s.len, r: 6 }));
+
       this.crumbles = {}; this.crumbleList = [];
       this.traps = []; this.trapAtKey = {};
       for (let r = 0; r < this.rows; r++) for (let c = 0; c < this.cols; c++) {
@@ -266,6 +268,7 @@
       this.updateCrumbles();
       this.updateTraps();
       this.updateSaws();
+      this.updateSwings();
       this.updateDrips();
       this.updateVents();
       this.updateTossed();
@@ -1272,6 +1275,13 @@
       }
     }
 
+    updateSwings() {                                                        // pendulums: angle = amp * sin(t * speed + phase); the ball hangs from the pivot on a rod of length len
+      for (const s of this.swings) {
+        s.th = Math.sin(this.t * s.speed + s.phase) * s.amp;
+        s.x = s.px + Math.sin(s.th) * s.len; s.y = s.py + Math.cos(s.th) * s.len;
+      }
+    }
+
     updateEnemies() {
       for (const e of this.enemies) {
         if (e.dead) continue;
@@ -1470,6 +1480,10 @@
       // pop-up spikes
       for (const t of this.traps) {
         if (t.h >= 5 && overlap(p, { x: t.col * T + 2, y: t.row * T - t.h, w: 12, h: t.h })) this.hurt('trap');
+      }
+      // swinging traps
+      for (const s of this.swings) {
+        if (overlap(p, { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 })) this.hurt('saw');
       }
       // saws
       for (const s of this.saws) {

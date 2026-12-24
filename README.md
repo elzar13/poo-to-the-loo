@@ -132,7 +132,7 @@ You can rename any file or change paths in `assets/manifest.js`; that file is th
 
 * **Title, lives, time limit, volume, scoreboard behaviour:** `js/config.js`
 * **The levels:** `js/level1.js` and `js/level2.js` - built from readable calls like `B.ground(0, 27)`, `B.spikes(36, 37)`, `B.walker(17)`,
-  `B.saw(89, 'x', 44, 0.045)`, `B.plate(67, 69)` (pop-up spike trap), `B.crumble(...)`, `B.coinRow(...)`.
+  `B.saw(89, 'x', 44, 0.045)`, `B.plate(67, 69)` (pop-up spike trap), `B.swing(107, B.G, 4, 0.9, 0.04, 0, 'log')` (swinging trap), `B.crumble(...)`, `B.coinRow(...)`.
   Columns count from the left (16 px each), rows from the top (row 12 is the grass line).
 * **A third level:** copy `level2.js` to `level3.js`, change the layout, the name (`'LEVEL 3'`) and the `sub` subtitle, and
   add `<script src="js/level3.js"></script>` to `index.html` right after level2's line. That's all - the game plays the
@@ -302,7 +302,7 @@ picture; original in `assets/sources/carpet_original.png`). Tweaks: flight speed
 The little floating poops that were on the platforms stay in the air - the carpet can collect them.
 
 ## File size
-The songs are 80 kbps MP3s and the big original pictures/audio (`assets/sources/`) are NOT shipped (the zip is about 7 MB). If you want better sound quality, re-encode your originals at a higher bitrate and drop them into `assets/music/` with the same names.
+The songs are 128-160 kbps MP3s (the Jungle and Downtown tracks are 128 kbps copies). To swap a song, drop a new MP3 into `assets/music/` with the same name.
 
 ## LEVEL 6 - Bathroom Invaders (Space Invaders style; the goose is now LEVEL 7, the last one)
 `js/levelinvaders.js`, theme `bath`. Walk into the arena and touch the **magic carpet**: it only slides left/right along the bottom and your poops only go UP.

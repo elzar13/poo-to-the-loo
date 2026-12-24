@@ -105,7 +105,7 @@ At the top of each level file there is a line like
 | Make a level longer or shorter on the clock | `timeLimit:` in that level's `FR.Builder(...)` line |
 | Make rats and other walkers faster | `speed: 0.45` near the top of `js/engine.js` (inside the `level.walkers.forEach`) |
 | Make walkers tougher | In a level file's `FR.Builder(..., { ... })` options add `walkerHp: 2` (2 = two hits to beat them) |
-| Add or remove an enemy | In the level file: `B.walker(col)`, `B.flyer(col, row, range)`, `B.saw(...)`, `B.drip(...)`. Delete the line to remove it |
+| Add or remove an enemy | In the level file: `B.walker(col)`, `B.flyer(col, row, range)`, `B.saw(...)`, `B.swing(col, surfaceRow, ropeTiles, amp, speed, phase, kind)` (a swinging trap: kind = log, ball, junk or rust), `B.drip(...)`. Delete the line to remove it |
 | Move or remove poops | `B.coin(col,row)`, `B.coinRow(col,row,howMany)`, `B.coinArc(...)` lines |
 | Add a golden poop or visa | `B.golden(col,row,range)` / `B.powerup(col,row,range)` |
 | Move a checkpoint | `B.checkpoint(col)` |
@@ -171,7 +171,7 @@ Music files (mp3), listed in `assets/manifest.js`:
 | `music_boss` | Goose, Bathtub and other boss fights |
 
 To change a song: overwrite the mp3 with the same name (or point the manifest line at a new file name).
-Tip: keep songs at about 80 kbps to keep the game small: `ffmpeg -i in.mp3 -b:a 80k out.mp3`.
+Tip: the songs in this zip are 128-160 kbps MP3s (about 42 MB in total). For a smaller game re-encode them lower: `ffmpeg -i in.mp3 -b:a 96k out.mp3`.
 Sound effects are the `sfx_...` lines in the same manifest (jump, coin, stomp, hurt, win, ratdie, honk...). Put a wav or mp3 in `assets/sfx/` and point the line at it. Missing ones fall back to built-in synth sounds.
 Remember: browsers only load audio when the game is served over http(s), not when you double-click `index.html`.
 

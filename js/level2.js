@@ -57,7 +57,7 @@
   B.saw(124, 'y', 24, 0.04, 0, 168);
 
   // --- NEW: the long street goes on - saws and manholes, then a crumbling girder bridge, then a spike yard ---
-  B.ground(126, 215);
+  B.ground(126, 150);          // (the street stops at col 150: the girder bridge below is the ONLY way over the gap)
   B.saw(130, 'x', 32, 0.05, 0.6);
   B.coinRow(130, 9, 2);
   B.walker(134);
@@ -67,7 +67,7 @@
   B.flyer(146, 8, 30);
 
   // the girder bridge: one long crumbling walkway over a bottomless gap - keep moving!
-  B.crumble(151, 163, 11);
+  B.crumble(151, 163, 11);    // the street from 151 to 163 is gone - only these crumbling girders cross the gap (stand still and they drop you)
   B.coinArc(152, 3, 9, 2);    B.coinArc(158, 3, 9, 2);
   B.powerup(157, 7);
   B.flyer(156, 8, 30);        B.flyer(161, 6, 30);
@@ -108,6 +108,9 @@
   B.raise(263, 264, 1);  B.raise(265, 266, 2);  B.raise(267, 268, 3);  B.raise(269, 279, 4);
   B.coinRow(270, 5, 2);  B.coin(273, 4); B.coin(274, 4);
   B.secret('torontofella', 41, 8, 30);           // the rare Toronto fella (about 1 run in 10), floating over the flat stretch
+  // swinging wrecking balls on chains, over two plain stretches of street
+  B.swing(94, G, 4, 0.8, 0.04, 0, 'ball');
+  B.swing(212, G, 4, 0.8, 0.04, 1.2, 'ball');
   B.goal(276, 2);
 
   FR.LEVELS = FR.LEVELS || [];

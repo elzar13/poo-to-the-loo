@@ -93,6 +93,9 @@
   B.coinRow(228, B.G - 5, 1); B.coinRow(230, B.G - 7, 1); B.coinRow(232, B.G - 9, 1);
   B.sitter(231, 1, G - 7);                    // the blue fella (moved here from car 8) sits on the step before the top: jump over him to reach the flag
   B.rareWalker('railfella', 80, B.G - 1, 3);     // the rare Rail Fella (about 1 run in 10): a gold-lit walker on the roof; stomp or shoot him 3 times
+  // swinging iron weights hanging from the car roofs, over two plain stretches of roof
+  B.swing(102, G - 1, 4, 0.9, 0.04, 0.5, 'ball');
+  B.swing(220, G - 1, 4, 0.9, 0.04, 0, 'ball');
   B.goal(236, 4);
 
   // what each stretch of floor is, for the artwork (game.js draws coaches / freight cars / platforms from this)

@@ -431,6 +431,24 @@
       sheetFrame('objects', 5 + ((w.t >> 2) & 1), s.x - 8 - cam, s.y - 8);
     });
 
+    // swinging traps: a beam, a rope (vine / chain) and the weight on the end
+    w.swings.forEach((s) => {
+      const k = SWING_LOOK[s.kind] || SWING_LOOK.ball, px = Math.round(s.px - cam), py = Math.round(s.py), bx = Math.round(s.x - cam), by = Math.round(s.y);
+      ctx.fillStyle = k.beam; ctx.fillRect(px - 9, py - 4, 18, 4); ctx.fillStyle = k.beamHi; ctx.fillRect(px - 9, py - 4, 18, 1); ctx.fillStyle = '#1a1c2c'; ctx.fillRect(px - 9, py, 18, 1);
+      const dx = bx - px, dy = by - py, n = Math.max(3, Math.round(Math.hypot(dx, dy) / 4));
+      for (let i = 0; i <= n; i++) {                                                           // the rope: little links / vine segments
+        const f = i / n, lx = Math.round(px + dx * f), ly = Math.round(py + dy * f);
+        ctx.fillStyle = i % 2 ? k.rope : k.ropeHi; ctx.fillRect(lx - 1, ly - 1, 2, 3);
+      }
+      ctx.fillStyle = '#1a1c2c'; ctx.fillRect(px - 1, py, 3, 2);
+      if (s.kind === 'log') { sheetFrame('objects', 5 + ((w.t >> 2) & 1), bx - 8, by - 8); return; }
+      ctx.fillStyle = '#1a1c2c'; ctx.beginPath(); ctx.arc(bx, by, 7.5, 0, 7); ctx.fill();                                // the weight: a dark ball with a lit side and short spikes
+      ctx.fillStyle = k.body; ctx.beginPath(); ctx.arc(bx, by, 6, 0, 7); ctx.fill();
+      ctx.fillStyle = k.hi; ctx.beginPath(); ctx.arc(bx - 2, by - 2, 2.6, 0, 7); ctx.fill();
+      ctx.fillStyle = '#1a1c2c';
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + s.th * 0.5 + w.t * 0.02, sx = bx + Math.cos(a) * 7, sy = by + Math.sin(a) * 7; ctx.fillRect(Math.round(sx) - 1, Math.round(sy) - 1, 2, 2); ctx.fillStyle = k.spk; ctx.fillRect(Math.round(bx + Math.cos(a) * 8.5), Math.round(by + Math.sin(a) * 8.5), 1, 1); ctx.fillStyle = '#1a1c2c'; }
+    });
+
     // tiles
     const c0 = Math.max(0, Math.floor(cam / T)), c1 = Math.min(w.cols - 1, c0 + Math.ceil(VW / T) + 1);
     for (let r = 0; r < w.rows; r++) for (let c = c0; c <= c1; c++) {
@@ -1246,46 +1264,32 @@
       }
     });
   }
-  // ---------------------------------------------------------------- goal flags (drawn in code: 32x20, waving). Which flag flies in which level: CONFIG.levelFlags
+  const SWING_LOOK = {                                                                     // the colours of each swinging-trap kind (see Builder.swing in js/levelkit.js)
+    log:  { beam: '#a56a3a', beamHi: '#d9a066', rope: '#38b764', ropeHi: '#a7f070' },
+    ball: { beam: '#566c86', beamHi: '#94b0c2', rope: '#566c86', ropeHi: '#94b0c2', body: '#566c86', hi: '#f4f4f4', spk: '#94b0c2' },
+    junk: { beam: '#6b4226', beamHi: '#a56a3a', rope: '#94b0c2', ropeHi: '#566c86', body: '#a56a3a', hi: '#ffcd75', spk: '#94b0c2' },
+    rust: { beam: '#5d275d', beamHi: '#b13e53', rope: '#a56a3a', ropeHi: '#ef7d57', body: '#b13e53', hi: '#ef7d57', spk: '#ffcd75' }
+  };
+  // ---------------------------------------------------------------- goal flags (parody flags drawn in code: 32x20, waving; every emblem is a poop). Which flag flies in which level: CONFIG.levelFlags (canada, india, israel)
   const flagCache = {};
   let flagNow = 'canada';
-  const FLAG_POOL = ['canada', 'australia', 'texas', 'england', 'israel', 'usa', 'india', 'china', 'japan', 'poland'];
-  const pickFlag = () => { const l = (CFG.flagPool && CFG.flagPool.length) ? CFG.flagPool : FLAG_POOL; let k = l[Math.floor(Math.random() * l.length)]; if (l.length > 1 && k === flagNow) k = l[(l.indexOf(k) + 1 + Math.floor(Math.random() * (l.length - 1))) % l.length]; return k; };       // a different flag every time a level starts (never the same one twice in a row)
   function flagKindFor() { return flagNow; }
   function flagCanvas(kind) {
     if (flagCache[kind]) return flagCache[kind];
     const c = document.createElement('canvas'); c.width = 32; c.height = 20; const x = c.getContext('2d');
     const R = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
     const star = (cx, cy, col) => { R(col, cx, cy - 1, 1, 3); R(col, cx - 1, cy, 3, 1); R(col, cx - 1, cy - 1, 1, 1); R(col, cx + 1, cy + 1, 1, 1); };
-    if (kind === 'australia') {
-      R('#00247d', 0, 0, 32, 20); x.strokeStyle = '#ffffff'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, 0); x.lineTo(16, 10); x.moveTo(16, 0); x.lineTo(0, 10); x.stroke();
-      x.strokeStyle = '#cf142b'; x.lineWidth = 1; x.beginPath(); x.moveTo(0, 0); x.lineTo(16, 10); x.moveTo(16, 0); x.lineTo(0, 10); x.stroke();
-      R('#ffffff', 6, 0, 4, 10); R('#ffffff', 0, 3, 16, 4); R('#cf142b', 7, 0, 2, 10); R('#cf142b', 0, 4, 16, 2);
-      star(8, 15, '#ffffff'); star(24, 4, '#ffffff'); star(20, 10, '#ffffff'); star(28, 9, '#ffffff'); star(24, 16, '#ffffff'); R('#ffffff', 25, 11, 1, 1);
-    } else if (kind === 'texas') {
-      R('#ffffff', 0, 0, 32, 10); R('#bf0a30', 0, 10, 32, 10); R('#002868', 0, 0, 11, 20); star(5, 10, '#ffffff'); R('#ffffff', 5, 7, 1, 1); R('#ffffff', 5, 13, 1, 1);
-    } else if (kind === 'usa') {
-      for (let k = 0; k < 7; k++) R(k % 2 ? '#ffffff' : '#b22234', 0, Math.round(k * 20 / 7), 32, Math.round((k + 1) * 20 / 7) - Math.round(k * 20 / 7));
-      R('#3c3b6e', 0, 0, 14, 11); for (let yy = 0; yy < 4; yy++) for (let xx = 0; xx < 5; xx++) R('#ffffff', 1 + xx * 3 + (yy % 2), 1 + yy * 3, 1, 1);
-    } else if (kind === 'india') {
-      R('#ff9933', 0, 0, 32, 7); R('#ffffff', 0, 7, 32, 6); R('#138808', 0, 13, 32, 7);
-      x.strokeStyle = '#000080'; x.lineWidth = 1; x.beginPath(); x.arc(16, 10, 2.8, 0, 7); x.stroke(); R('#000080', 16, 7, 1, 7); R('#000080', 13, 10, 7, 1);
-    } else if (kind === 'china') {
-      R('#de2910', 0, 0, 32, 20); const pstar = (cx, cy, r) => { x.fillStyle = '#ffde00'; x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.4 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fill(); };
-      pstar(7, 6, 4.5); pstar(14, 2.5, 1.5); pstar(16, 5.5, 1.5); pstar(16, 9, 1.5); pstar(14, 12, 1.5);
-    } else if (kind === 'japan') {
-      R('#ffffff', 0, 0, 32, 20); x.fillStyle = '#bc002d'; x.beginPath(); x.arc(16, 10, 6, 0, 7); x.fill();
-    } else if (kind === 'poland') {
-      R('#ffffff', 0, 0, 32, 10); R('#dc143c', 0, 10, 32, 10);
-    } else if (kind === 'england') {
-      R('#ffffff', 0, 0, 32, 20); R('#cf142b', 0, 8, 32, 4); R('#cf142b', 14, 0, 4, 20);
+    // PARODY flags: same colours and layout as the real ones so you can tell which country it is meant to be, but the emblem is always a poop
+    const POOP = ['....d....', '...dbd...', '..dbbbd..', '.ddbbbdd.', '.dbbbbbd.', 'dbwkbwkbd', 'dbbbbbbbd', 'dbbdddbbd', '.ddddddd.'];
+    const poop = (cx, top) => POOP.forEach((row, ry) => { for (let k = 0; k < 9; k++) { const ch = row[k]; if (ch !== '.') R({ d: '#4a2a10', b: '#7b4a1e', w: '#ffffff', k: '#1a1c2c' }[ch], cx - 4 + k, top + ry, 1, 1); } });
+    if (kind === 'india') {
+      R('#ff8a1f', 0, 0, 32, 7); R('#fffdf2', 0, 7, 32, 6); R('#2ea32a', 0, 13, 32, 7); poop(16, 6);
     } else if (kind === 'israel') {
-      R('#ffffff', 0, 0, 32, 20); R('#0038b8', 0, 2, 32, 3); R('#0038b8', 0, 15, 32, 3);
-      x.strokeStyle = '#0038b8'; x.lineWidth = 1; x.beginPath(); x.moveTo(16, 5.5); x.lineTo(21, 13.5); x.lineTo(11, 13.5); x.closePath(); x.moveTo(16, 14.5); x.lineTo(21, 6.5); x.lineTo(11, 6.5); x.closePath(); x.stroke();
+      R('#fffdf2', 0, 0, 32, 20); R('#2b5fd9', 0, 2, 32, 3); R('#2b5fd9', 0, 15, 32, 3); poop(16, 6);
     } else {                                                                      // canada
-      R('#d52b1e', 0, 0, 8, 20); R('#ffffff', 8, 0, 16, 20); R('#d52b1e', 24, 0, 8, 20);
-      const leaf = ['....#....', '.#..#..#.', '.##.#.##.', '..#####..', '.#######.', '..#####..', '...###...', '....#....', '....#....'];
-      x.fillStyle = '#d52b1e'; leaf.forEach((row, ry) => { for (let cx = 0; cx < 9; cx++) if (row[cx] === '#') x.fillRect(11 + cx, 5 + ry, 1, 1); });
+      R('#e0301e', 0, 0, 8, 20); R('#fff4d6', 8, 0, 16, 20); R('#e0301e', 24, 0, 8, 20);
+      R('#4a2a10', 10, 13, 12, 5); R('#7b4a1e', 11, 14, 10, 3); R('#4a2a10', 12, 10, 8, 4); R('#7b4a1e', 13, 11, 6, 3); R('#4a2a10', 14, 7, 6, 4); R('#7b4a1e', 15, 8, 4, 3); R('#4a2a10', 16, 5, 3, 3); R('#7b4a1e', 16, 6, 2, 1);
+      R('#ffffff', 13, 14, 2, 2); R('#1a1c2c', 14, 15, 1, 1); R('#ffffff', 17, 14, 2, 2); R('#1a1c2c', 17, 15, 1, 1); R('#4a2a10', 15, 16, 2, 1);
     }
     R('rgba(0,0,0,0.25)', 0, 19, 32, 1);
     return (flagCache[kind] = c);
@@ -2162,7 +2166,7 @@
     const lvl = FR.LEVELS[levelIndex];
     setView((lvl.view && lvl.view.w) || 384, (lvl.view && lvl.view.h) || 224);
     LA = (lvl.theme && A.themes && A.themes[lvl.theme]) || null;
-    flagNow = (CFG.levelFlags && CFG.levelFlags[levelIndex]) || pickFlag();     // each flag level has its own flag (CONFIG.levelFlags); anything not listed falls back to a random one
+    flagNow = (CFG.levelFlags && CFG.levelFlags[levelIndex]) || 'canada';     // each flag level has its own flag (CONFIG.levelFlags); anything not listed flies the Canadian one
     world = new FR.World(lvl, { hard: hardRun && !practice, lives: runLives, baseLives: CFG.lives, timeLimit: lvl.timeLimit || CFG.timeLimit, startScore: runScore, shieldFrames: Math.round((CFG.shieldSeconds || 5) * 60), blasterFrames: Math.round((CFG.blasterSeconds || 12) * 60), secretRoll: Math.floor(Math.random() * 1000), extraLifeEvery: CFG.extraLifeEvery, lifeCap: CFG.lifeCap, scoreLifeStep: CFG.extraLifeScore || 0, secrets: (lvl.secrets || []).filter((s) => { const ce = collList().find((c) => c.id === s.id) || {}, f = /[?&]secret=(1|all|([a-z]+))/.exec(g.location.search); return !!f && (f[1] === '1' || f[1] === 'all' || f[2] === s.id) || Math.random() < (ce.chance != null ? ce.chance : (CFG.secretChance == null ? 0.1 : CFG.secretChance)); }).map((s) => s.id) });
     // GLOBAL secrets (collection entries with  global: true  - the Lucky Fella): any normal level (no boss levels) can get one, floating over a random stretch of ground
     collList().filter((c) => c.global).forEach((ce) => {
