@@ -24,7 +24,7 @@
   const FR = (g.FR = g.FR || {});
 
   // the view is zoomed OUT in this level (480x288 instead of 384x224) so the whole hill fits on the screen
-  const B = new FR.Builder('LEVEL 11', 30, 18, { theme: 'tires', sub: 'TIRE DODGE', bossId: 'boss_tire', music: 'tires', timeLimit: 330, view: { w: 480, h: 288 } });
+  const B = new FR.Builder('LEVEL 11', 30, 18, { theme: 'tires', sub: 'TIRE DODGE', bossId: 'boss_tire', music: 'tires', timeLimit: 210, view: { w: 480, h: 288 } });
   const G = B.G;                                                       // the ground row (16)
 
   B.ground(0, 29).start(3);

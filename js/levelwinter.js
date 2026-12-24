@@ -13,7 +13,7 @@
   'use strict';
   const FR = (g.FR = g.FR || {});
 
-  const B = new FR.Builder('LEVEL 8', 400, 14, { theme: 'winter', sub: 'BEAR CHASE', music: 'bear', bossId: 'boss_bear', timeLimit: 270 });
+  const B = new FR.Builder('LEVEL 8', 400, 14, { theme: 'winter', sub: 'BEAR CHASE', music: 'bear', bossId: 'boss_bear', timeLimit: 150 });
   const G = B.G, R = G - 1;                                   // R = the row just above the ground (coins, spikes, snowmen stand here)
   const spk = (c0, c1) => B.spikes(c0, c1);                   // icicles on the ground
   // an ice floe floating over a chasm: `w` tiles of ice at row `r` with nothing under it (crumbles = it falls away shortly after you land)
