@@ -72,5 +72,10 @@
   run(3200, 100, 8); run(3260, 150, 7);   // (7, not 8: the 8th poop sat past the right edge of the locked boss screen and could never be reached)
 
   FR.LEVELS = FR.LEVELS || [];
-  FR.LEVELS.push(B.build());
+  const out = B.build();
+  // Poops that sat right in a bird / jet / balloon lane (or at the very top edge where a foe enters) were missed by the expert test pilot in 20-65% of runs, so they were taken out:
+  // the golden poop (every poop) is a fair ask now. (The boss part is untouched.)
+  const DROP = new Set('119,2 86,7 96,7 97,7 183,12 167,9 43,8 44,8 158,9 164,6 110,12 149,6 75,9 86,3 157,8 74,9 83,3 84,3 85,3 79,3 80,3 81,3 82,3 111,12 150,6 159,8 160,8'.split(' '));
+  out.coins = out.coins.filter((c) => !DROP.has(c.col + ',' + c.row));
+  FR.LEVELS.push(out);
 })(typeof window !== 'undefined' ? window : globalThis);

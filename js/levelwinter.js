@@ -87,7 +87,7 @@
   B.walker(270);                                             B.powerup(266, 8);
   B.raise(273, 275, 1);
   // pit 276-278
-  B.coinArc(275, 6, 8, 3);
+  B.coin(275, 10); B.coin(276, 7); B.coin(278, 7);                  // (over the pit: all three are on one jump from the edge of the raised block)
 
   // (the old 'role reversal' golden poop - turn around and chase the bear - was removed; the ice sheet now has extra icicles, a snowman and a pit instead)
 
@@ -111,8 +111,10 @@
   // --- CHASM B: the last crossing - smaller floes, one of them crumbles, then the run to the flag --------------------------------
   floe(349, 4, G);   floe(356, 2, G - 1);   floe(361, 3, G, true);   floe(367, 2, G);   floe(372, 3, G - 1);
   B.ground(378, 399);
-  B.coin(351, 10); B.coin(357, 9); B.coin(362, 10); B.coin(368, 10); B.coin(373, 9);
-  B.coinArc(352, 4, 8, 2); B.coinArc(357, 3, 7, 2); B.coinArc(363, 4, 8, 2); B.coinArc(368, 3, 8, 2);
+  // the last crossing: the poops sit exactly where a normal jump from the edge of each floe flies (measured with the real physics), and the ones ON a floe stand at foot height,
+  // so the whole crossing can be collected in one flowing run (no hops, no re-jumps)
+  B.coin(351, 11); B.coin(357, 10); B.coin(362, 11); B.coin(368, 11); B.coin(373, 10);
+  B.coin(354, 8);  B.coin(355, 8);  B.coin(358, 8);  B.coin(359, 7);  B.coin(365, 8);  B.coin(366, 8);  B.coin(370, 8);  B.coin(371, 8);
   spk(386, 386);                                             spk(390, 391);
 
   B.goal(395, 4);
@@ -123,7 +125,7 @@
   FR.LEVELS = FR.LEVELS || [];
   const out = B.build();
   // These poops (arc tops over the chasms) are too high to grab with a normal jump (found by tools/coinreach.js, a bot that tries every jump), so they were removed:
-  const TOO_HIGH = new Set('81,6 82,5 83,5 84,6 146,6 147,6 207,6 208,6 213,6 214,6 219,5 220,5 277,5 278,5 279,6 353,6 354,6 358,5 364,6 365,6 369,6'.split(' '));
+  const TOO_HIGH = new Set('81,6 82,5 83,5 84,6 146,6 147,6 207,6 208,6 213,6 214,6 219,5 220,5 353,6 354,6 358,5 364,6 365,6 369,6'.split(' '));
   out.coins = out.coins.filter((c) => !TOO_HIGH.has(c.col + ',' + c.row));
   out.walkerSize = { w: 12, h: 20 };                  // snowmen are taller than the little default walkers
   FR.LEVELS.push(out);

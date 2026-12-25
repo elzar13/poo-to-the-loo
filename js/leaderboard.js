@@ -43,7 +43,7 @@
   }
 
   // ------------------------------------------------------------- local copy
-  const keyFor = (mode) => (cfg().storageKey || 'funkrunner.scores.v1') + (mode === 'hard' ? '.hard' : '');       // HARD RUN scores are a separate list
+  const keyFor = (mode) => (cfg().storageKey || 'funkrunner.scores.v1') + (mode === 'hard' ? '.hard' : mode === 'insane' ? '.insane' : '');       // HARD RUN scores are a separate list
   function readLocal(mode) {
     try {
       const raw = g.localStorage.getItem(keyFor(mode));
@@ -62,7 +62,7 @@
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctl ? setTimeout(() => ctl.abort(), 3500) : null;
     try {
-      const res = await g.fetch((cfg().endpoint || 'api/scores.php') + (method === 'GET' && mode === 'hard' ? '?mode=hard' : ''), {
+      const res = await g.fetch((cfg().endpoint || 'api/scores.php') + (method === 'GET' && (mode === 'hard' || mode === 'insane') ? '?mode=' + mode : ''), {
         method,
         headers: body ? { 'Content-Type': 'application/json' } : undefined,
         body: body ? JSON.stringify(body) : undefined,
@@ -101,7 +101,7 @@
       writeLocal(local.list, mode);
 
       if (useServer()) {
-        const data = await request('POST', { name, score, mode: mode === 'hard' ? 'hard' : 'normal' });
+        const data = await request('POST', { name, score, mode: mode === 'hard' || mode === 'insane' ? mode : 'normal' });
         if (data) {
           return { entries: data.scores.slice(0, n), source: 'server', rank: data.rank || 0, improved: !!data.improved, best: data.best || score, name };
         }

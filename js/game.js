@@ -1802,7 +1802,7 @@
     text('TIME', 200, 5, { color: COL.yellow });
     const secs = Math.ceil(w.timeLeft / 60);
     text(pad(secs, 3), 200, 14, { color: secs <= 30 && ((tickN >> 3) & 1) ? COL.red : COL.white });
-    if (w.hard) text('HARD', 160, 9, { color: ((tickN >> 5) & 1) ? COL.red : COL.orange });
+    if (w.hard) text(w.insane ? 'INSANE' : 'HARD', w.insane ? 154 : 160, 9, { color: ((tickN >> 5) & 1) ? COL.red : (w.insane ? COL.white : COL.orange) });
     text('LIVES', VW - 8 - w.maxLives * 11, 5, { color: COL.yellow });
     if (w.player.blaster > 0) {                                 // golden poop timer
       const forever = w.player.blaster > 1e8, left = forever ? 1 : Math.min(1, w.player.blaster / w.blasterFrames), low = !forever && w.player.blaster < 100;
@@ -1852,7 +1852,7 @@
   // can this browser keep the game's saved progress (unlocked levels, collection, boss counters)? Some privacy settings / private windows say no: the title screen then warns about it
   const noSave = (() => { try { g.localStorage.setItem('funkrunner.t', '1'); const ok = g.localStorage.getItem('funkrunner.t') === '1'; g.localStorage.removeItem('funkrunner.t'); return !ok; } catch (e) { return true; } })();
   let titleSplash = true, splashHit = false;                  // the first screen after loading: just the picture + title + PRESS ANY KEY (no menu); any key or click goes on to the menu
-  function titleItems() { const a = [{ id: 'new', t: 'NEW RUN' }, hardUnlocked() ? { id: 'hard', t: 'HARD RUN', hard: true } : { id: 'hard', t: 'HARD RUN - LOCKED', hard: true, locked: true }]; if (selectOn()) a.push({ id: 'levels', t: 'LEVEL SELECT' }); a.push({ id: 'coll', t: 'COLLECTION' }, { id: 'scores', t: 'SCOREBOARD' }, { id: 'music', t: 'MUSIC: ' + musicName() }, { id: 'options', t: 'OPTIONS' }); return a; }
+  function titleItems() { const a = [{ id: 'new', t: 'NEW RUN' }, hardUnlocked() ? { id: 'hard', t: 'HARD RUN', hard: true } : { id: 'hard', t: 'HARD RUN - LOCKED', hard: true, locked: true }, insaneUnlocked() ? { id: 'insane', t: 'INSANE RUN', insane: true } : { id: 'insane', t: 'INSANE RUN - LOCKED', insane: true, locked: true }]; if (selectOn()) a.push({ id: 'levels', t: 'LEVEL SELECT' }); a.push({ id: 'coll', t: 'COLLECTION' }, { id: 'scores', t: 'SCOREBOARD' }, { id: 'music', t: 'MUSIC: ' + musicName() }, { id: 'options', t: 'OPTIONS' }); return a; }
   // ------------------------------------------------------------ MUSIC CHANGER (title menu + options): AUTO = every screen/level plays its own song; pick a song and it plays everywhere
   const MUSIC_TRACKS = () => [['auto', 'AUTO'], ['shuffle', 'SHUFFLE']].concat((CFG.musicTracks || []).filter((t) => !FR.Audio.hasMusic || FR.Audio.hasMusic(t[0])));
   const musicName = () => { const t = MUSIC_TRACKS().find((q) => q[0] === OPT.music); return t ? t[1] : 'AUTO'; };
@@ -1882,7 +1882,8 @@
   function titleAct(id) {
     FR.Audio.sfx('select');
     if (id === 'new') startGame();
-    else if (id === 'hard') { if (hardUnlocked()) startGame(true); else titleNote = 150; }
+    else if (id === 'hard') { if (hardUnlocked()) startGame('hard'); else titleNote = 150; }
+    else if (id === 'insane') { if (insaneUnlocked()) startGame('insane'); else titleNote = 150; }
     else if (id === 'levels') { selIdx = 0; selOff = 0; setState('select'); }
     else if (id === 'coll') { MENU.opened = 'direct'; openCollection(); }
     else if (id === 'scores') setState('scores');
@@ -1957,7 +1958,7 @@
     items.forEach((it, k) => {
       const y = py + 8 + k * 13, sel = k === titleIdx;
       if (sel) { ctx.fillStyle = 'rgba(255,205,117,0.2)'; ctx.fillRect(124, y - 3, 136, 12); if ((tickN >> 4) & 1 || tickN < 10) text('>', 128, y, { color: COL.yellow, shadow: false }); }
-      text(it.t, VW / 2, y, { align: 'center', color: sel ? (it.hard && !it.locked ? COL.orange : COL.yellow) : (it.locked ? '#566c86' : it.hard ? COL.red : COL.white) });
+      text(it.t, VW / 2, y, { align: 'center', color: sel ? ((it.hard || it.insane) && !it.locked ? (it.insane ? COL.white : COL.orange) : COL.yellow) : (it.locked ? '#566c86' : (it.hard || it.insane) ? COL.red : COL.white) });
       UI.rects.push({ x: 120, y: y - 3, w: 144, h: 12, id: it.id, i: k });
     });
     if (titleNote > 0) { titleNote--; text('FINISH A WHOLE NEW RUN TO UNLOCK IT', VW / 2, py + ph + 6, { align: 'center', color: COL.orange }); }
@@ -2034,6 +2035,7 @@
       text(bossNote.name + ' BEATEN  ' + bossNote.n + '/' + bossNote.need, VW / 2 + OX(), y + h + 8, { align: 'center', color: bossNote.done ? COL.green : COL.cyan });
       if (bossNote.fresh) text('NEW! ADDED TO COLLECTION', VW / 2 + OX(), y + h + 19, { align: 'center', color: COL.yellow });
     }
+    if (megaNew && stateT > tallyLines[tallyLines.length - 1].at + 12) text('NEW! THE MEGA POOP ADDED TO COLLECTION', VW / 2 + OX(), y + h + (bossNote ? 30 : 8), { align: 'center', color: ((tickN >> 3) & 1) ? COL.yellow : COL.white });
     if (stateT > tallyLines[tallyLines.length - 1].at + 20 && ((tickN >> 5) & 1)) text(practice ? 'PRESS ENTER FOR LEVEL SELECT' : hasNext() ? 'PRESS ENTER FOR LEVEL ' + (levelIndex + 2) : 'PRESS ENTER', VW / 2, y + h - 12, { align: 'center', color: COL.cyan });
   }
 
@@ -2074,9 +2076,9 @@
     drawBackground(tickN * 0.4);
     ctx.fillStyle = 'rgba(26,28,44,0.55)'; ctx.fillRect(0, 0, VW, VH);
     panel(56, 8, 272, 208);
-    const hardList = boardMode === 'hard', showRes = !!result && !!result.hard === hardList;      // the run that just finished is only highlighted on ITS list
-    text(hardList ? 'HARD RUN TOP 10' : 'TOP 10 RUNNERS', VW / 2, 16, { align: 'center', scale: 2, color: hardList ? COL.red : COL.yellow, shadowColor: hardList ? '#5d275d' : COL.red });
-    if (hardUnlocked()) text('< LEFT / RIGHT: ' + (hardList ? 'NORMAL' : 'HARD RUN') + ' LIST >', VW / 2, 32, { align: 'center', color: COL.gray, shadow: false });
+    const hardList = boardMode !== 'normal', insList = boardMode === 'insane', showRes = !!result && (result.mode || 'normal') === boardMode;      // the run that just finished is only highlighted on ITS list
+    text(insList ? 'INSANE RUN TOP 10' : hardList ? 'HARD RUN TOP 10' : 'TOP 10 RUNNERS', VW / 2, 16, { align: 'center', scale: 2, color: insList ? COL.white : hardList ? COL.red : COL.yellow, shadowColor: hardList ? '#5d275d' : COL.red });
+    if (hardUnlocked()) text('< LEFT / RIGHT: ' + (boardModes().length > 2 ? 'CHANGE' : (hardList ? 'NORMAL' : 'HARD RUN')) + ' LIST >', VW / 2, 32, { align: 'center', color: COL.gray, shadow: false });
     const entries = (board && board.entries) || [];
     const mine = showRes && result.name ? result.name.toLowerCase() : null;
     for (let i = 0; i < 10; i++) {
@@ -2108,7 +2110,7 @@
     text(String(w.level.name || CFG.levelName || 'LEVEL 1').toUpperCase(), VW / 2, 64, { align: 'center', scale: 3, color: COL.yellow, shadowColor: COL.red });
     if (w.level.sub) text(String(w.level.sub).toUpperCase(), VW / 2, 90, { align: 'center', color: COL.cyan });
     text(w.cow ? 'DODGE HIS POWERS  -  SHOOT THE FIST WHEN IT SLAMS' : w.viper ? 'SHOOT THE VIPER  -  DODGE HIS VENOM' : 'COLLECT ' + pickupName() + '  -  REACH THE FLAG!', VW / 2, 108, { align: 'center' });
-    if (w.hard) text('HARD RUN  -  NO CHECKPOINTS', VW / 2, 120, { align: 'center', color: COL.red });
+    if (w.hard) text(w.insane ? 'INSANE RUN  -  NO CHECKPOINTS  -  NO EXTRA LIVES' : 'HARD RUN  -  NO CHECKPOINTS', VW / 2, 120, { align: 'center', color: COL.red });
     ctx.restore();
   }
 
@@ -2125,7 +2127,7 @@
     else if (s === 'playing') { if (!pausedBy) playMus((world && world.level.music) || 'level'); }
     else if (s === 'clear' || s === 'gameover') Au.stopMusic();
     if (s === 'name') {
-      nfScore.textContent = 'SCORE: ' + fmt(result.score) + (result.hard ? '  (HARD RUN)' : '');
+      nfScore.textContent = 'SCORE: ' + fmt(result.score) + (result.mode === 'insane' ? '  (INSANE RUN)' : result.hard ? '  (HARD RUN)' : '');
       nfMsg.textContent = ''; nfSubmit.disabled = false; nfSkip.disabled = false; submitting = false;
       try { nfName.value = g.localStorage.getItem('funkrunner.name') || ''; } catch (e) { nfName.value = ''; }
       kbR = 0; kbC = 0; kbDraw();
@@ -2134,6 +2136,7 @@
     if (s === 'title') { boardMode = 'normal'; refreshBoard(); }
   }
 
+  const boardModes = () => ['normal'].concat(hardUnlocked() ? ['hard'] : [], insaneUnlocked() ? ['insane'] : []);          // the lists you can flip between
   function refreshBoard() { const m = boardMode; FR.Leaderboard.load(m).then((b) => { if (boardMode === m) board = b; }).catch(() => {}); }
 
   const hasNext = () => levelIndex < FR.LEVELS.length - 1;
@@ -2143,15 +2146,19 @@
   // HARD RUN: unlocked by finishing a whole NEW RUN (every level in order, through the credits). No checkpoints of any kind. Saved in this browser; index.html?unlock=1 unlocks it for testing (?unlock=0 locks it again)
   const HARD_KEY = 'funkrunner.hard';
   const hardUnlocked = () => { try { return g.localStorage.getItem(HARD_KEY) === '1'; } catch (e) { return false; } };
+  const INSANE_KEY = 'funkrunner.insane';                                       // INSANE RUN: unlocked by finishing a whole HARD RUN. Same as the hard run, but you can NOT earn any extra life (what you start with is all you get)
+  const insaneUnlocked = () => { try { return g.localStorage.getItem(INSANE_KEY) === '1'; } catch (e) { return false; } };
+  function setInsaneUnlocked(on) { try { if (on) g.localStorage.setItem(INSANE_KEY, '1'); else g.localStorage.removeItem(INSANE_KEY); } catch (e) { /* no storage */ } }
   function setHardUnlocked(on) { try { if (on) g.localStorage.setItem(HARD_KEY, '1'); else g.localStorage.removeItem(HARD_KEY); } catch (e) { /* no storage */ } }
   let creditsPreview = false;
-  let hardRun = false, boardMode = 'normal', creditsNew = false, creditsHard = false, titleNote = 0;
+  let hardRun = false, insaneRun = false, boardMode = 'normal', creditsNew = false, creditsHard = false, creditsInsane = false, creditsInsaneNew = false, titleNote = 0;
+  const runMode = () => (insaneRun ? 'insane' : hardRun ? 'hard' : 'normal');
   // LEVEL SELECT is earned: a level shows up in the picker once you have BEATEN it in a run (saved in this browser). index.html?levels=all unlocks every level for testing, ?levels=none locks them again
   const GOLD_KEY = 'funkrunner.golden';                                        // levels where EVERY poop was collected in one run = a golden poop
   const goldMap = () => { try { return JSON.parse(g.localStorage.getItem(GOLD_KEY) || '{}') || {}; } catch (e) { return {}; } };
   const levelGolden = (i) => !!goldMap()[i];
   function markGolden(i) { try { const o = goldMap(); if (!o[i]) { o[i] = 1; g.localStorage.setItem(GOLD_KEY, JSON.stringify(o)); } } catch (e) { /* no storage */ } }
-  let goldNow = false;
+  let goldNow = false, megaNew = false;
   const BEAT_KEY = 'funkrunner.beaten';
   const beatenMap = () => { try { return JSON.parse(g.localStorage.getItem(BEAT_KEY) || '{}') || {}; } catch (e) { return {}; } };
   const levelBeaten = (i) => !!beatenMap()[i];
@@ -2161,8 +2168,8 @@
   const selShow = () => { if (selIdx < selOff) selOff = selIdx; else if (selIdx >= selOff + selVis) selOff = selIdx - selVis + 1; };       // keys: scroll just enough to keep the pick on screen
   let practice = false, selIdx = 0;                  // practice = started from the level picker (never goes on the leaderboard)
   const selectOn = () => CFG.levelSelect !== false && FR.LEVELS.length > 1;
-  function startGame(hard) { levelIndex = 0; runScore = 0; runLives = CFG.lives; practice = false; hardRun = hard === true; startLevel(); }       // a brand-new run
-  function startAt(i) { levelIndex = Math.max(0, Math.min(FR.LEVELS.length - 1, i)); runScore = 0; runLives = CFG.lives; practice = true; hardRun = false; startLevel(); }
+  function startGame(mode) { levelIndex = 0; runScore = 0; practice = false; insaneRun = mode === 'insane'; hardRun = mode === 'hard' || mode === true || insaneRun; runLives = insaneRun ? (CFG.insaneLives || CFG.lives) : CFG.lives; startLevel(); }       // a brand-new run
+  function startAt(i) { levelIndex = Math.max(0, Math.min(FR.LEVELS.length - 1, i)); runScore = 0; runLives = CFG.lives; practice = true; hardRun = false; insaneRun = false; startLevel(); }
 
   // the clock refills on every level; the score AND your lives carry over (finish with 2 left = start the next level with 2)
   function startLevel() {
@@ -2170,7 +2177,7 @@
     setView((lvl.view && lvl.view.w) || 384, (lvl.view && lvl.view.h) || 224);
     LA = (lvl.theme && A.themes && A.themes[lvl.theme]) || null;
     flagNow = (CFG.levelFlags && CFG.levelFlags[levelIndex]) || 'canada';     // each flag level has its own flag (CONFIG.levelFlags); anything not listed flies the Canadian one
-    world = new FR.World(lvl, { hard: hardRun && !practice, lives: runLives, baseLives: CFG.lives, timeLimit: lvl.timeLimit || CFG.timeLimit, startScore: runScore, shieldFrames: Math.round((CFG.shieldSeconds || 5) * 60), blasterFrames: Math.round((CFG.blasterSeconds || 12) * 60), secretRoll: Math.floor(Math.random() * 1000), extraLifeEvery: CFG.extraLifeEvery, lifeCap: CFG.lifeCap, scoreLifeStep: CFG.extraLifeScore || 0, secrets: (lvl.secrets || []).filter((s) => { const ce = collList().find((c) => c.id === s.id) || {}, f = /[?&]secret=(1|all|([a-z]+))/.exec(g.location.search); return !!f && (f[1] === '1' || f[1] === 'all' || f[2] === s.id) || Math.random() < (ce.chance != null ? ce.chance : (CFG.secretChance == null ? 0.1 : CFG.secretChance)); }).map((s) => s.id) });
+    world = new FR.World(lvl, { hard: hardRun && !practice, insane: insaneRun && !practice, lives: runLives, baseLives: CFG.lives, timeLimit: lvl.timeLimit || CFG.timeLimit, startScore: runScore, shieldFrames: Math.round((CFG.shieldSeconds || 5) * 60), blasterFrames: Math.round((CFG.blasterSeconds || 12) * 60), secretRoll: Math.floor(Math.random() * 1000), extraLifeEvery: CFG.extraLifeEvery, lifeCap: CFG.lifeCap, scoreLifeStep: CFG.extraLifeScore || 0, secrets: (lvl.secrets || []).filter((s) => { const ce = collList().find((c) => c.id === s.id) || {}, f = /[?&]secret=(1|all|([a-z]+))/.exec(g.location.search); return !!f && (f[1] === '1' || f[1] === 'all' || f[2] === s.id) || Math.random() < (ce.chance != null ? ce.chance : (CFG.secretChance == null ? 0.1 : CFG.secretChance)); }).map((s) => s.id) });
     // GLOBAL secrets (collection entries with  global: true  - the Lucky Fella): any normal level (no boss levels) can get one, floating over a random stretch of ground
     collList().filter((c) => c.global).forEach((ce) => {
       if (lvl.boss || lvl.sky || (lvl.bossId && lvl.sub !== 'TIRE DODGE')) return;
@@ -2230,8 +2237,9 @@
   }
   const creditsEnd = () => Math.ceil((VH + creditRows().total - 20) / creditSpeed());
   function startCredits() {
-    creditsHard = hardRun; creditsNew = !hardRun && !hardUnlocked();
-    if (creditsNew) setHardUnlocked(true);                  // saved the moment the credits start, so closing the tab can't lose it
+    creditsInsane = insaneRun; creditsHard = hardRun && !insaneRun; creditsNew = !hardRun && !hardUnlocked(); creditsInsaneNew = creditsHard && !insaneUnlocked();
+    if (creditsNew) setHardUnlocked(true);
+    if (creditsInsaneNew) setInsaneUnlocked(true);                  // saved the moment the credits start, so closing the tab can't lose it
     setState('credits');
   }
   // The credits background is a slideshow of every level's backdrop (about 3 s each, slow pan / zoom, cross-faded), in level order
@@ -2270,14 +2278,18 @@
       return;
     }
     panel(66, 62, 252, 100);
-    if (creditsNew) {
+    if (creditsInsane) {
+      text('INSANE RUN COMPLETE!', VW / 2, 74, { align: 'center', scale: 2, color: ((tickN >> 3) & 1) ? COL.white : COL.red, shadowColor: COL.dark });
+      text('FOUR LIVES. NO CHECKPOINTS. NO MERCY.'.replace('FOUR', String(CFG.insaneLives || CFG.lives)), VW / 2, 100, { align: 'center', color: COL.white });
+      text('YOU ARE A LEGEND', VW / 2, 114, { align: 'center', color: COL.cyan });
+    } else if (creditsNew) {
       text('HARD RUN UNLOCKED!', VW / 2, 74, { align: 'center', scale: 2, color: ((tickN >> 3) & 1) ? COL.red : COL.orange, shadowColor: COL.dark });
       text('NO CHECKPOINTS - DIE AND START OVER', VW / 2, 100, { align: 'center', color: COL.white });
       text('FIND IT ON THE TITLE SCREEN', VW / 2, 114, { align: 'center', color: COL.cyan });
     } else if (creditsHard) {
       text('HARD RUN COMPLETE!', VW / 2, 74, { align: 'center', scale: 2, color: ((tickN >> 3) & 1) ? COL.red : COL.orange, shadowColor: COL.dark });
       text('NO CHECKPOINTS. NO MERCY.', VW / 2, 100, { align: 'center', color: COL.white });
-      text('YOU BEAT THE WHOLE GAME THE HARD WAY', VW / 2, 114, { align: 'center', color: COL.cyan });
+      text(creditsInsaneNew ? 'INSANE RUN UNLOCKED! (TITLE SCREEN)' : 'YOU BEAT THE WHOLE GAME THE HARD WAY', VW / 2, 114, { align: 'center', color: creditsInsaneNew ? COL.yellow : COL.cyan });
     } else {
       text('THANKS FOR PLAYING!', VW / 2, 74, { align: 'center', scale: 2, color: COL.yellow, shadowColor: COL.red });
       text('YOU BEAT THE WHOLE GAME', VW / 2, 100, { align: 'center', color: COL.white });
@@ -2287,12 +2299,13 @@
 
   function finishRun(won) {
     result = {
-      won, hard: hardRun && !practice, score: won ? world.finalScore : world.score, name: null, submitted: false, rank: 0, improved: false, best: 0
+      won, hard: hardRun && !practice, mode: practice ? 'normal' : runMode(), score: won ? world.finalScore : world.score, name: null, submitted: false, rank: 0, improved: false, best: 0
     };
     bossNote = won ? bossBeaten(world.level) : null;
     if (won) markBeaten(levelIndex);
     goldNow = !!(won && world.totalCoins > 0 && world.coinCount >= world.totalCoins);
     if (goldNow) { markGolden(levelIndex); const gb = CFG.goldenBonus == null ? 5000 : CFG.goldenBonus; world.tally.goldBonus = gb; world.finalScore += gb; }          // every poop in the level = a bonus
+    megaNew = !!(won && goldLevels().every((i) => levelGolden(i)) && collAdd('megapoop'));          // a golden poop on EVERY level = the MEGA POOP
     if (won) { buildTally(); setState('clear'); FR.Audio.sfx('win'); }
     else { goIdx = 0; setState('gameover'); FR.Audio.sfx('gameover'); }
   }
@@ -2346,15 +2359,15 @@
     if (!name) { nfMsg.textContent = 'TYPE A NAME FIRST'; nfName.focus(); return; }
     submitting = true; nfSubmit.disabled = true; nfSkip.disabled = true; nfMsg.textContent = 'SAVING...';
     try { g.localStorage.setItem('funkrunner.name', name); } catch (e) { /* ignore */ }
-    const r = await FR.Leaderboard.submit(name, result.score, result.hard ? 'hard' : 'normal');
-    boardMode = result.hard ? 'hard' : 'normal';
+    const r = await FR.Leaderboard.submit(name, result.score, result.mode || 'normal');
+    boardMode = result.mode || 'normal';
     Object.assign(result, { name: r.name, submitted: true, rank: r.rank, improved: r.improved, best: r.best });
     board = { entries: r.entries, source: r.source };
     setState('scores');
     FR.Audio.sfx('win');
   }
   async function refreshBoardThen() {
-    boardMode = result && result.hard ? 'hard' : 'normal';
+    boardMode = (result && result.mode) || 'normal';
     try { board = await FR.Leaderboard.load(boardMode); } catch (e) { /* ignore */ }
     setState('scores');
   }
@@ -2387,7 +2400,8 @@
     try { g.localStorage.setItem(STAT_KEY, JSON.stringify(d)); } catch (e) { /* no storage */ }
     return collList().filter((c) => c.stat === k && d[k] >= (c.need || 1) && collAdd(c.id));          // the entries this just unlocked
   }
-  const collHint = (c) => (c.stat ? (c.hint || 'KEEP COLLECTING') + '  ' + Math.min(statCount(c.stat), c.need) + '/' + c.need : c.kills ? (c.hint || 'BEAT HIM ' + c.kills + ' TIMES') + '  ' + Math.min(bossCount(c.id), c.kills) + '/' + c.kills : (c.hint || 'KEEP PLAYING TO FIND HIM...'));
+  const goldLevels = () => FR.LEVELS.map((l, i) => i).filter((i) => FR.LEVELS[i].coins && FR.LEVELS[i].coins.length);
+  const collHint = (c) => (c.goldall ? (c.hint || 'GOLDEN POOP ON EVERY LEVEL') + '  ' + goldLevels().filter((i) => levelGolden(i)).length + '/' + goldLevels().length : c.stat ? (c.hint || 'KEEP COLLECTING') + '  ' + Math.min(statCount(c.stat), c.need) + '/' + c.need : c.kills ? (c.hint || 'BEAT HIM ' + c.kills + ' TIMES') + '  ' + Math.min(bossCount(c.id), c.kills) + '/' + c.kills : (c.hint || 'KEEP PLAYING TO FIND HIM...'));
   function collAdd(id) {
     const d = collLoad(); if (d[id]) return false; d[id] = Date.now(); try { g.localStorage.setItem(COLL_KEY, JSON.stringify(d)); } catch (e) { /* no storage */ }
     setTimeout(() => { const c = collList().find((x) => x.id === id); if (c && c.sound) { if (c.sound === 'moo') moo(1 + Math.floor(Math.random() * 3)); else FR.Audio.sfx(c.sound); } }, 450);          // a new entry: it makes its own sound (the same one as in the collection)
@@ -2423,14 +2437,14 @@
       COLL.slots.push({ x: bx, y: by2, w: TS, h: TS, i });
       ctx.fillStyle = on ? COL.yellow : '#2a3050'; ctx.fillRect(bx, by2, TS, TS); ctx.fillStyle = on ? '#3b5dc9' : '#333c57'; ctx.fillRect(bx + 1, by2 + 1, TS - 2, TS - 2);
       const k = Math.min((TS - 6) / ss.fw, (TS - 6) / ss.fh), dw = Math.round(ss.fw * k), dh = Math.round(ss.fh * k), dx = bx + Math.round((TS - dw) / 2), dy = by2 + Math.round((TS - dh) / 2);
-      if (f) sheetFrame(art, 0, dx, dy, false, dw, dh); else { ctx.globalAlpha = 0.6; ctx.drawImage(silhouette(art), 0, 0, ss.fw, ss.fh, dx, dy, dw, dh); ctx.globalAlpha = 1; text('?', bx + TS / 2, by2 + TS / 2 - 3, { align: 'center', color: COL.gray }); }
+      if (f) sheetFrame(art, e.frames ? (tickN >> 3) % e.frames : 0, dx, dy, false, dw, dh); else { ctx.globalAlpha = 0.6; ctx.drawImage(silhouette(art), 0, 0, ss.fw, ss.fh, dx, dy, dw, dh); ctx.globalAlpha = 1; text('?', bx + TS / 2, by2 + TS / 2 - 3, { align: 'center', color: COL.gray }); }
     });
     const rows = Math.ceil(L.length / CW), dTop = gy0 + rows * (TS + TG) + 4, dBot = y0 + h - 26;
     if (c) {
       const found = collFound(c.id), art = c.art || c.id, s = SH(art), kr = Math.min((dBot - dTop - 8) / s.fh, 110 / s.fw), k = kr >= 1 ? Math.min(3, Math.floor(kr)) : Math.max(0.2, kr), dw = Math.round(s.fw * k), dh = Math.round(s.fh * k), sx = x0 + 22, sy = dTop + Math.max(0, Math.round((dBot - dTop - dh) / 2));
       ctx.fillStyle = 'rgba(59,93,201,0.35)'; ctx.fillRect(sx - 8, sy - 6, dw + 16, dh + 12); COLL.big = { x: sx - 8, y: sy - 6, w: dw + 16, h: dh + 12 };
       const sm0 = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = k < 1 || sm0;
-      if (found) { glow(sx + dw / 2, sy + dh / 2, 46, 0.25, '255,226,110'); sheetFrame(art, 0, sx, sy + Math.round(Math.sin(tickN * 0.06) * 2), false, dw, dh); }
+      if (found) { glow(sx + dw / 2, sy + dh / 2, 46, 0.25, '255,226,110'); sheetFrame(art, c.frames ? (tickN >> 3) % c.frames : 0, sx, sy + Math.round(Math.sin(tickN * 0.06) * 2), false, dw, dh); }
       else ctx.drawImage(silhouette(art), 0, 0, s.fw, s.fh, sx, sy, dw, dh);
       ctx.imageSmoothingEnabled = sm0;
       const tx = sx + dw + 20, cols = Math.max(10, Math.floor((x0 + w - 12 - tx) / 6));      // (text wraps inside the panel, whatever the picture's width)
@@ -2762,7 +2776,7 @@
       }
 
       case 'scores':
-        if ([I.take('left'), I.take('right'), I.take('mleft'), I.take('mright')].some(Boolean) && hardUnlocked() && stateT > 10) { boardMode = boardMode === 'hard' ? 'normal' : 'hard'; FR.Audio.sfx('tick'); board = null; refreshBoard(); }
+        if ([I.take('left'), I.take('right'), I.take('mleft'), I.take('mright')].some(Boolean) && hardUnlocked() && stateT > 10) { { const ms = boardModes(); boardMode = ms[(ms.indexOf(boardMode) + 1) % ms.length]; } FR.Audio.sfx('tick'); board = null; refreshBoard(); }
         if (stateT > 20 && I.take('start')) { FR.Audio.sfx('select'); setState('title'); }       // back to the main menu (Enter there starts a new run)
         break;
 
@@ -3217,7 +3231,7 @@
         const q = /[?&]level=(\d+)/.exec(g.location.search);
         if (q && selectOn()) startAt(parseInt(q[1], 10) - 1);
         if (/[?&]cowhead=1/.test(g.location.search) && world && world.cowToHead) world.cowToHead();       // index.html?level=13&cowhead=1 = start the Cow God fight at THE HEAD (testing)
-        const u = /[?&]unlock=(0|1)/.exec(g.location.search); if (u) setHardUnlocked(u[1] === '1');       // index.html?unlock=1 = hard run unlocked (testing)
+        const u = /[?&]unlock=(0|1|2)/.exec(g.location.search); if (u) { setHardUnlocked(u[1] !== '0'); setInsaneUnlocked(u[1] === '2'); }       // index.html?unlock=1 = hard run unlocked (testing)
         const lq = /[?&]levels=(all|none)/.exec(g.location.search); if (lq) { const o = {}; if (lq[1] === 'all') FR.LEVELS.forEach((l, i) => { o[i] = 1; }); g.localStorage.setItem(BEAT_KEY, JSON.stringify(o)); }
         const cq = /[?&]collection=(all|none)/.exec(g.location.search); if (cq) { const o = {}; if (cq[1] === 'all') collList().forEach((c) => { o[c.id] = 1; }); g.localStorage.setItem(COLL_KEY, JSON.stringify(o)); }       // index.html?collection=all = every collectible unlocked, =none = locked again (testing)
         if (/[?&]credits=1/.test(g.location.search)) { titleSplash = false; discSeen = true; creditsNew = false; creditsHard = false; creditsPreview = true; setState('credits'); }       // index.html?credits=1 = watch the credits (nothing gets unlocked)

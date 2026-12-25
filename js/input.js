@@ -117,10 +117,10 @@
         const hit = gp.buttons.findIndex((bt, i) => bt && (bt.pressed || bt.value > 0.5) && !prevBtns[i]);
         if (hit >= 0) { const f = padCapture; padCapture = null; justCaptured = true; f(hit); }
       }
-      const L = b(14) || ax < -0.4 || (hat && hat[0] < 0), R = b(15) || ax > 0.4 || (hat && hat[0] > 0), U = b(12) || ay < -0.6 || (hat && hat[1] < 0), D = b(13) || ay > 0.6 || (hat && hat[1] > 0);
+      const L = b(14) || ax < -0.4 || (hat && hat[0] < 0), R = b(15) || ax > 0.4 || (hat && hat[0] > 0), U = b(12) || ay < -0.5 || (hat && hat[1] < 0), D = b(13) || ay > 0.6 || (hat && hat[1] > 0);
       if (L) { now.left = 1; now.mleft = 1; }
       if (R) { now.right = 1; now.mright = 1; }
-      if (U) now.up = 1;
+      if (U) { now.up = 1; if (padMode === 'play' && !padCustom) now.jump = 1; }          // stick up / D-pad up = JUMP (Sky High: fly UP) with the default layout
       if (D) { now.down = 1; now.crouch = 1; }
       const any = (list2) => list2.some((i) => i != null && b(i));
       if (padCustom) {

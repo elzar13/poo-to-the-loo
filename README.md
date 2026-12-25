@@ -448,6 +448,12 @@ Finish a whole NEW RUN (every level in order, through the credits) and **HARD RU
 - The unlock is saved in the browser. To test it: `index.html?unlock=1` (and `?unlock=0` locks it again).
 - The **credits** are `credits` in `js/config.js` (one string per line, `# ` = heading, `''` = gap). Put your real names in there.
 
+## INSANE RUN (second secret mode)
+Finish a whole **HARD RUN** (every level, through the credits) and **INSANE RUN** unlocks on the title screen. It is the hard run (no checkpoints) with one more rule: **you can not earn any extra life**. No life from poops, none from points (every 25,000), none from the Cow God's broken arms (that gives 2,000 points instead). You start with `insaneLives` (3, in `js/config.js`) and that is all you get for all 13 levels.
+- Its own top-10 (`api/data/scores_insane.json` on the server, a separate list in the browser). On the scoreboard LEFT/RIGHT now flips between NORMAL, HARD and INSANE (once unlocked).
+- The HUD shows INSANE, the level intro says "NO EXTRA LIVES", and finishing it shows its own credits message.
+- Testing: `index.html?unlock=2` unlocks both modes, `?unlock=1` only the hard run, `?unlock=0` locks both.
+
 ## LEVEL 12 - TRASH MAHAL (a normal level: garbage heaps, poop-throwing fellas, toxic vents)
 `js/levelgarbage.js` (the layout, one line per thing), theme `trash` in `assets/manifest.js`, art `assets/bg_trash.png` (the four Taj plates blended into one wide background), `assets/tiles_trash.png`, `assets/thrower.png` (3 skins: white, blue, green). It is last in the `<script>` order of `index.html`; to move it, move its `<script src="js/levelgarbage.js">` line and rename `'LEVEL 12'`.
 - `B.trash(c0, c1)` - a garbage heap: solid ground that slows you to about half speed (like deep snow) and kicks up trash.
@@ -479,3 +485,4 @@ Finish a whole NEW RUN (every level in order, through the credits) and **HARD RU
 - **New collection entries make their own sound:** the moment a secret sprite is picked up, or a poop / kill / boss requirement is met, the entry's collection sound plays (a moment after the usual pickup jingle).
 - **Testing the Cow God head:** open `index.html?level=13&cowhead=1` (level select must be on, or add `&levels=all` once first). The fight starts at THE HEAD with all six arms already broken. Test-only, remove before a public release along with the other `?` hooks.
 - **Title screen:** any controller button (or stick move) now gets you past "PRESS ANY KEY" and the disclaimer.
+- **THE MEGA POOP (collection slot 30, glittering: 6 animation frames):** unlocked by getting the golden poop (every poop in the level) on EVERY level. The collection hint counts your progress (x/13). Art: `assets/megapoop_big.png` (6 frames of 96x96, side by side); the entry is the last one in `collection` in `js/config.js` (`goldall: true`). Test it with `?collection=all`.

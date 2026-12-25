@@ -88,6 +88,7 @@
       visa_big: { file: 'visa_big.png', frameW: 64, frameH: 64 },     // the VISA collectible (pick it up 20 times in total, 1 per level)
       carpet_big: { file: 'carpet_big.png', frameW: 104, frameH: 60 },        // the MAGIC CARPET collectible (ride it 20 times in total, 1 per level)
       goldpoop_big: { file: 'goldpoop_big.png', frameW: 32, frameH: 68 },     // the GOLDEN POOP collectible (same idea)
+      megapoop_big: { file: 'megapoop_big.png', frameW: 96, frameH: 96 },     // THE MEGA POOP (a golden poop on EVERY level): 6 frames of glitter
       poop_big: { file: 'poop_big.png', frameW: 78, frameH: 80 },                   // the POOP LORD (5000 poops collected in total)
       tiremonkey_big: { file: 'tiremonkey_big.png', frameW: 73, frameH: 96 },
       ratking_big: { file: 'ratking_big.png', frameW: 91, frameH: 96 },

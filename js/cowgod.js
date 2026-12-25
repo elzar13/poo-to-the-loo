@@ -361,7 +361,7 @@
   };
   // all six arms gone = a reward
   P.cowArmsLife = function (x) {
-    if (this.lives < this.lifeCap) { this.lives++; this.maxLives = Math.max(this.maxLives, this.lives); this.extraLives++; this.emit('extraLife', { x: this.player.x + 5, y: this.player.y }); }
+    if (!this.insane && this.lives < this.lifeCap) { this.lives++; this.maxLives = Math.max(this.maxLives, this.lives); this.extraLives++; this.emit('extraLife', { x: this.player.x + 5, y: this.player.y }); }
     else { this.score += 2000; this.emit('cowDrop', { x, y: V_FL(this) - 60, n: 0, points: 2000 }); }
   };
   const V_FL = (w) => w.cow.cfg.floor;

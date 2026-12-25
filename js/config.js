@@ -17,6 +17,7 @@
 
     levelSelect: true,       // L on the title screen opens a level picker (or open index.html?level=3). Practice runs never go on the leaderboard. Set to false before you publish if you don't want it.
     lives: 3,
+    insaneLives: 3,          // INSANE RUN: the lives you start with (and all you will ever get - no extra lives from poops, points or bosses)
     // the CREDITS shown after the last level of a NEW RUN. One string per line; '# ' at the start = a yellow heading; '' = a gap. Font supports A-Z 0-9 and  . , : ! ? - _ ' / + * > < = ( )
     creditsSeconds: 38,      // how long the credits take to scroll (the credits song, assets/music/victory.mp3, is about 35 s and loops)
     credits: [
@@ -63,7 +64,8 @@
       { id: 'boss_bear', sound: 'whompabear', boss: 'bear', kills: 10, art: 'colbear', name: 'WHOMPA BEAR', quote: 'HE WILL CHASE YOU. HE WILL FIND YOU. BEWARE.', where: 'BOSS OF LEVEL 8', hint: 'SURVIVE THE BEAR CHASE 10 TIMES' },
       { id: 'boss_bigrig', sound: 'truckhorn', boss: 'bigrig', kills: 10, art: 'colbigrig', name: 'BIG RIG', quote: 'THE NOT SO SILENT ASSASSIN.', where: 'BOSS OF LEVEL 9', hint: 'BEAT THE BIG RIG 10 TIMES' },
       { id: 'boss_viper', sound: 'viperhiss', boss: 'viper', kills: 10, art: 'colviper', name: 'THE VIPER', quote: 'JUST YOUR AVERAGE SNAKE.', where: 'BOSS OF LEVEL 12', hint: 'BEAT THE VIPER 10 TIMES' },
-      { id: 'boss_cowgod', sound: 'moo', boss: 'cowgod', kills: 10, art: 'colcowgod', name: 'THE COW GOD', quote: 'TASTES DELICIOUS MEDIUM RARE.', where: 'BOSS OF LEVEL 13', hint: 'BEAT THE COW GOD 10 TIMES' }
+      { id: 'boss_cowgod', sound: 'moo', boss: 'cowgod', kills: 10, art: 'colcowgod', name: 'THE COW GOD', quote: 'TASTES DELICIOUS MEDIUM RARE.', where: 'BOSS OF LEVEL 13', hint: 'BEAT THE COW GOD 10 TIMES' },
+      { id: 'megapoop', sound: 'win', goldall: true, frames: 6, art: 'megapoop_big', name: 'THE MEGA POOP', quote: 'YOU DID IT!', where: 'A GOLDEN POOP ON EVERY LEVEL', hint: 'GET THE GOLDEN POOP (EVERY POOP) ON EVERY LEVEL' }
     ],
     // the MUSIC CHANGER (title menu + options): [music name (as in manifest music_<name>), name shown in the menu (14 letters max)]
     musicTracks: [['title', 'MAIN THEME'], ['level', 'JUNGLE'], ['city', 'DOWNTOWN'], ['boss', 'SHOWDOWN'], ['rails', 'INDIA EXPRESS'], ['sewer', 'SEWERS'], ['ratboss', 'RAT KING'], ['boss2', 'THE EYE'], ['bathroom', 'PLUNGER PROT.'], ['bear', 'BLIZZARD'], ['sky', 'SOARING CLOUDS'], ['trash', 'RAGA JUNKYARD'], ['tires', 'TIRE DODGE'], ['viper', 'VIPER'], ['cowgod', 'COW GOD']],

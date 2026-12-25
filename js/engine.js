@@ -42,7 +42,7 @@
       this.cols = level.cols; this.rows = level.rows;
       this.W = this.cols * T; this.H = this.rows * T;
       this.tiles = Uint8Array.from(level.tiles);
-      this.hard = !!cfg.hard;                     // HARD RUN: every kind of checkpoint is off (dying = the level starts again)
+      this.insane = !!cfg.insane; this.hard = !!cfg.hard || this.insane;                     // HARD RUN: every kind of checkpoint is off (dying = the level starts again)
       this.god = !!cfg.god;                       // testing only: hazards/enemies cannot hurt
       this.maxLives = Math.max(cfg.baseLives || 0, cfg.lives || 3);
       this.lives = cfg.lives || 3;
@@ -262,7 +262,7 @@
       this.t++;
       if (this.scoreLifeStep && this.status === 'playing') {                 // every 25,000 points = +1 life (a score that jumps over the line still pays out once per 25,000)
         const m = Math.floor(this.score / this.scoreLifeStep);
-        while (this.scoreLifeMark < m) { this.scoreLifeMark++; if (this.lives < this.lifeCap) { this.lives++; this.maxLives = Math.max(this.maxLives, this.lives); this.extraLives++; this.emit('extraLife', { x: this.player.x + 5, y: this.player.y }); } }
+        while (this.scoreLifeMark < m) { this.scoreLifeMark++; if (!this.insane && this.lives < this.lifeCap) { this.lives++; this.maxLives = Math.max(this.maxLives, this.lives); this.extraLives++; this.emit('extraLife', { x: this.player.x + 5, y: this.player.y }); } }
       }
       if (this.fake) { this.updateFake(); return; }                        // the fake "course clear": everything holds still
       this.updateCrumbles();
@@ -1419,7 +1419,7 @@
           this.coinCount++; this.score += SCORE.coin;
           this.emit('coin', { x: c.x + 8, y: c.y + 8 });
           // every N pickups = an extra life (N from CONFIG.extraLifeEvery, 0 = off)
-          if (this.extraLifeEvery > 0 && this.coinCount % this.extraLifeEvery === 0 && this.lives < this.lifeCap) {
+          if (this.extraLifeEvery > 0 && this.coinCount % this.extraLifeEvery === 0 && !this.insane && this.lives < this.lifeCap) {
             this.lives++; this.maxLives = Math.max(this.maxLives, this.lives); this.extraLives++;
             this.emit('extraLife', { x: p.x + 5, y: p.y });
           }
